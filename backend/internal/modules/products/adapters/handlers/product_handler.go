@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/javierjpv/edenBooks/internal/modules/products/application/dto"
-	usecases "github.com/javierjpv/edenBooks/internal/modules/products/application/usecases"
+	usecases "github.com/javierjpv/edenBooks/internal/modules/products/domain/ports/usecases"
 	"github.com/javierjpv/edenBooks/internal/shared/auth"
 	"github.com/labstack/echo/v4"
 )

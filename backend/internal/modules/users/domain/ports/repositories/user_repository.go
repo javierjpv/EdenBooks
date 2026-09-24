@@ -4,6 +4,8 @@ import (
 	"github.com/javierjpv/edenBooks/internal/modules/users/domain/entities"
 )
 
+//go:generate mockgen -source=user_repository.go -destination=mocks/user_repository_mock.go -package=mocks
+
 type UserRepository interface{
 
 	CreateUser(user *entities.User)error

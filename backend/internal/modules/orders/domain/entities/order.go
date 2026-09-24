@@ -22,21 +22,3 @@ func NewOrder(state string, userID, addressID, carrierID, transactionID uint) *O
 		TransactionID: transactionID,
 	}
 }
-
-// import (
-// 	// productEntities "github.com/javierjpv/edenBooks/internal/modules/products/domain/entities"
-// 	"gorm.io/gorm"
-// )
-
-// type Order struct{
-// 	gorm.Model
-// 	State string
-// 	UserID uint //// Relacion 1:N
-// 	AddressID uint
-// 	CarrierID      uint
-// 	TransactionID uint
-// }
-
-// func NewOrder(state string,userID uint,addressID uint,carrierID uint,TransactionID uint )*Order{
-// 	return &Order{State: state, UserID: userID, AddressID:addressID,CarrierID: carrierID,TransactionID: TransactionID}
-// }

@@ -94,7 +94,7 @@ import (
 	userEntities "github.com/javierjpv/edenBooks/internal/modules/users/domain/entities"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
-	"gorm.io/driver/sqlite"
+	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
 
@@ -110,8 +110,14 @@ func main() {
 		log.Fatal("STRIPE_SECRET_KEY no está definido en el entorno")
 	}
 
-	// Conectar a la base de datos SQLite
-	db, err := gorm.Open(sqlite.Open("test.db"), &gorm.Config{})
+	// Conectar a PostgreSQL
+	dbURL := os.Getenv("DATABASE_URL")
+	if dbURL == "" {
+		// fallback para desarrollo local
+		dbURL = "host=localhost user=admin password=admin123 dbname=edenbooks port=5432 sslmode=disable"
+	}
+
+	db, err := gorm.Open(postgres.Open(dbURL), &gorm.Config{})
 	if err != nil {
 		log.Fatal("Error al conectar a la base de datos:", err)
 	}
@@ -178,13 +184,13 @@ func main() {
 	productRepository:=productRepository.NewProductRepository(db)
 	productService:=productService.NewProductService(productRepository,eventBus)
 	productUseCase:=productUseCase.NewProductUseCase(productService)
-	productHandler:=productHandler.NewProductHandler(*productUseCase)
+	productHandler:=productHandler.NewProductHandler(productUseCase)
 
 	orderRepository:=orderRepository.NewOrderRepository(db)
 	orderService:=orderService.NewOrderService(orderRepository,productService,addressService,carrierService,userService,eventBus)
 	orderService.ListenPaymentCreated()
 	orderUseCase:=orderUseCase.NewOrderUseCase(orderService)
-	orderHandler:=orderHandler.NewOrderHandler(*orderUseCase)
+	orderHandler:=orderHandler.NewOrderHandler(orderUseCase)
 
 	transactionRepository:=transactionRepository.NewTransactionRepository(db)
 	transactionService:=transactionService.NewTransactionService(transactionRepository)

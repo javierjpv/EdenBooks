@@ -3,7 +3,7 @@ package repositories
 import (
 	"github.com/javierjpv/edenBooks/internal/modules/orders/domain/entities"
 )
-
+//go:generate mockgen -source=order_repository.go -destination=mocks/order_repository_mock.go -package=mocks
 type OrderRepository interface{
 	
 	CreateOrder(order *entities.Order)(uint,error)

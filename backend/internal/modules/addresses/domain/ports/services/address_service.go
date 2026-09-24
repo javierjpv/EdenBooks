@@ -4,6 +4,8 @@ import (
 	"github.com/javierjpv/edenBooks/internal/modules/addresses/domain/entities"
 )
 
+//go:generate mockgen -source=address_service.go -destination=mocks/address_service_mock.go -package=mocks
+
 type AddressService interface {
 	CreateAddress(a *entities.Address) (*entities.Address, error)
 

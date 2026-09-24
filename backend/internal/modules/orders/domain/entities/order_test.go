@@ -1,4 +1,3 @@
-
 package entities_test
 
 import (
@@ -8,7 +7,7 @@ import (
 )
 
 func TestNewOrder(t *testing.T) {
-	// 1. Definición de la estructura de casos de prueba (Table-Driven)
+
 	tests := []struct {
 		name          string
 		state         string
@@ -35,7 +34,6 @@ func TestNewOrder(t *testing.T) {
 		},
 	}
 
-	// 2. Ejecución iterativa de casos
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			order := entities.NewOrder(
@@ -46,7 +44,6 @@ func TestNewOrder(t *testing.T) {
 				tt.transactionID,
 			)
 
-			// 3. Aseveraciones (Assertions)
 			if order == nil {
 				t.Fatal("se esperaba una instancia de Order, se obtuvo nil")
 			}

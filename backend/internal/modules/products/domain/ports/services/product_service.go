@@ -1,6 +1,8 @@
 package services
 
 import "github.com/javierjpv/edenBooks/internal/modules/products/domain/entities"
+//go:generate mockgen -source=product_service.go -destination=mocks/product_service_mock.go -package=mocks
+
 type ProductService interface {
 	CreateProduct(p *entities.Product) error
 	UpdateProduct(p *entities.Product) error
