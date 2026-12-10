@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"context"
 	"strconv"
 
 	"github.com/javierjpv/edenBooks/internal/modules/carriers/domain/entities"
@@ -15,15 +16,15 @@ func NewCarrierRepository(db *gorm.DB) *CarrierRepository {
 	return &CarrierRepository{db: db}
 }
 
-func (r *CarrierRepository) CreateCarrier(c *entities.Carrier) error {
-	if err := r.db.Create(c).Error; err != nil {
+func (r *CarrierRepository) CreateCarrier(ctx context.Context, c *entities.Carrier) error {
+	if err := r.db.WithContext(ctx).Create(c).Error; err != nil {
 		return err
 	}
 	return nil
 }
 
-func (r *CarrierRepository) UpdateCarrier(c *entities.Carrier) error {
-	result := r.db.Model(&entities.Carrier{}).Where("id = ?", c.ID).Updates(c)
+func (r *CarrierRepository) UpdateCarrier(ctx context.Context, c *entities.Carrier) error {
+	result := r.db.WithContext(ctx).Model(&entities.Carrier{}).Where("id = ?", c.ID).Updates(c)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -33,8 +34,8 @@ func (r *CarrierRepository) UpdateCarrier(c *entities.Carrier) error {
 	return nil
 }
 
-func (r *CarrierRepository) DeleteCarrier(id uint) error {
-    result := r.db.Delete(&entities.Carrier{}, id)
+func (r *CarrierRepository) DeleteCarrier(ctx context.Context, id uint) error {
+    result := r.db.WithContext(ctx).Delete(&entities.Carrier{}, id)
     if result.Error != nil {
         return result.Error
     }
@@ -44,18 +45,18 @@ func (r *CarrierRepository) DeleteCarrier(id uint) error {
     return nil
 }
 
-func (r *CarrierRepository) GetCarrierByID(id uint) (*entities.Carrier, error) {
+func (r *CarrierRepository) GetCarrierByID(ctx context.Context, id uint) (*entities.Carrier, error) {
 	var carrier entities.Carrier //aqui es necesario crearla ya que se guardara ahi mismo el resultado
-	err := r.db.First(&carrier, id).Error
+	err := r.db.WithContext(ctx).First(&carrier, id).Error
 	if err != nil {
 		return nil, err
 	}
 	return &carrier, nil
 }
 
-func (r *CarrierRepository) GetFilteredCarrieres(filters map[string]string) ([]entities.Carrier, error) {
+func (r *CarrierRepository) GetFilteredCarrieres(ctx context.Context, filters map[string]string) ([]entities.Carrier, error) {
 	var carrieres []entities.Carrier
-	query := r.db
+	query := r.db.WithContext(ctx)
 
 	// Aplicar dinámicamente los filtros
 	for key, value := range filters {

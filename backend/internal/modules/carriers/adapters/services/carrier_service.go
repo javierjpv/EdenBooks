@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"github.com/javierjpv/edenBooks/internal/modules/carriers/domain/entities"
 	"github.com/javierjpv/edenBooks/internal/modules/carriers/domain/ports/repositories"
 )
@@ -14,27 +15,27 @@ func NewCarrierService(repo repositories.CarrierRepository) *CarrierService { //
 	return &CarrierService{repo: repo}
 }
 
-func (s *CarrierService) CreateCarrier(c *entities.Carrier) error {
-	return s.repo.CreateCarrier(c) //no hace falta & ya que el metodo NewAdrees ya devuelve un puntero
+func (s *CarrierService) CreateCarrier(ctx context.Context, c *entities.Carrier) error {
+	return s.repo.CreateCarrier(ctx,c) //no hace falta & ya que el metodo NewAdrees ya devuelve un puntero
 
 }
 
-func (s *CarrierService) UpdateCarrier(c *entities.Carrier) error {
-	return s.repo.UpdateCarrier(c)
+func (s *CarrierService) UpdateCarrier(ctx context.Context, c *entities.Carrier) error {
+	return s.repo.UpdateCarrier(ctx,c)
 
 }
 
-func (s *CarrierService) DeleteCarrier(id uint) error {
-	return s.repo.DeleteCarrier(id)
+func (s *CarrierService) DeleteCarrier(ctx context.Context, id uint) error {
+	return s.repo.DeleteCarrier(ctx,id)
 }
 
-func (s *CarrierService) GetCarrierByID(id uint) (*entities.Carrier, error) {
-	return s.repo.GetCarrierByID(id)
+func (s *CarrierService) GetCarrierByID(ctx context.Context, id uint) (*entities.Carrier, error) {
+	return s.repo.GetCarrierByID(ctx,id)
 
 }
 
-func (s *CarrierService) GetFilteredCarrieres(filters map[string]string) ([]entities.Carrier, error) {
-	return s.repo.GetFilteredCarrieres(filters)
+func (s *CarrierService) GetFilteredCarrieres(ctx context.Context, filters map[string]string) ([]entities.Carrier, error) {
+	return s.repo.GetFilteredCarrieres(ctx,filters)
 }
 
 // type Repository[T any] interface {
