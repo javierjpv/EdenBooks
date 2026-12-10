@@ -1,17 +1,19 @@
 package services
 
 import (
+	"context"
+
 	"github.com/javierjpv/edenBooks/internal/modules/categories/domain/entities"
 )
 
 type CategoryService interface {
-	CreateCategory(c *entities.Category) error
+	CreateCategory(ctx context.Context, c *entities.Category) error
 
-	UpdateCategory(c *entities.Category) error
+	UpdateCategory(ctx context.Context, c *entities.Category) error
 
-	DeleteCategory(id uint) error
+	DeleteCategory(ctx context.Context, id uint) error
 
-	GetCategoryByID(id uint) (*entities.Category, error)
+	GetCategoryByID(ctx context.Context, id uint) (*entities.Category, error)
 
-	GetAllCategories() ([]entities.Category, error)
+	GetAllCategories(ctx context.Context) ([]entities.Category, error)
 }

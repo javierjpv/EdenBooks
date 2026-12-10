@@ -214,18 +214,6 @@ func main() {
 		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization"},
 	}))
 
-	// e.Use(middleware.CSRFWithConfig(middleware.CSRFConfig{
-	// 	TokenLookup: "header:X-XSRF-TOKEN",
-	//   }))
-
-	//   e.Use(middleware.SecureWithConfig(middleware.SecureConfig{
-	// 	XSSProtection:         "",
-	// 	ContentTypeNosniff:    "",
-	// 	XFrameOptions:         "",
-	// 	HSTSMaxAge:            3600,
-	// 	ContentSecurityPolicy: "default-src 'self'",
-	// }))
-
 
 	addressRoute.RegisterAddressRoutes(e,addressHandler)
 
