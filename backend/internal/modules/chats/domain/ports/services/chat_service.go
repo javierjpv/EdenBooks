@@ -1,19 +1,21 @@
 package services
 
 import (
+	"context"
+
 	"github.com/javierjpv/edenBooks/internal/modules/chats/domain/entities"
 )
 
 type ChatService interface {
-	CreateChat(chat *entities.Chat) (*entities.Chat, error)
+	CreateChat(ctx context.Context, chat *entities.Chat) (*entities.Chat, error)
 
-	CreateChatWithUsers(userIDs []uint) (*entities.Chat, error)
+	CreateChatWithUsers(ctx context.Context, userIDs []uint) (*entities.Chat, error)
 
-	UpdateChat( chat *entities.Chat) error
+	UpdateChat(ctx context.Context, chat *entities.Chat) error
 
-	DeleteChat(id uint) error
+	DeleteChat(ctx context.Context, id uint) error
 
-	GetChatByID(id uint) (*entities.Chat, error)
+	GetChatByID(ctx context.Context, id uint) (*entities.Chat, error)
 
-	GetFilteredChats(filters map[string]string) ([]entities.Chat, error)
+	GetFilteredChats(ctx context.Context, filters map[string]string) ([]entities.Chat, error)
 }

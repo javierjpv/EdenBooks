@@ -1,6 +1,7 @@
 package usecases
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/javierjpv/edenBooks/internal/modules/chats/application/dto"
@@ -23,36 +24,36 @@ func NewChatUseCase(service services.ChatService) *ChatUseCase {
 	return &ChatUseCase{service: service}
 }
 
-func (u *ChatUseCase) CreateChat(c dto.ChatRequest) (*entities.Chat, error) {
+func (u *ChatUseCase) CreateChat(ctx context.Context, c dto.ChatRequest) (*entities.Chat, error) {
 	chatEntity := entities.NewChat()
-	return u.service.CreateChat(chatEntity)
+	return u.service.CreateChat(ctx,chatEntity)
 }
-func (u *ChatUseCase) CreateChatWithUsers(userIDs []uint) (*entities.Chat, error) {
-	return u.service.CreateChatWithUsers(userIDs)
+func (u *ChatUseCase) CreateChatWithUsers(ctx context.Context, userIDs []uint) (*entities.Chat, error) {
+	return u.service.CreateChatWithUsers(ctx,userIDs)
 }
 
-func (u *ChatUseCase) UpdateChat(id uint, c dto.ChatRequest) error {
+func (u *ChatUseCase) UpdateChat(ctx context.Context, id uint, c dto.ChatRequest) error {
 	if id == 0 {
 		return ErrInvalid
 	}
 	chatEntity := entities.NewChat()
 	chatEntity.ID = id
 
-	return u.service.UpdateChat(chatEntity)
+	return u.service.UpdateChat(ctx, chatEntity)
 }
 
-func (u *ChatUseCase) DeleteChat(id uint) error {
+func (u *ChatUseCase) DeleteChat(ctx context.Context, id uint) error {
 	if id == 0 {
 		return ErrInvalid
 	}
-	return u.service.DeleteChat(id)
+	return u.service.DeleteChat(ctx, id)
 }
 
-func (u *ChatUseCase) GetChatByID(id uint) (*dto.ChatResponse, error) {
+func (u *ChatUseCase) GetChatByID(ctx context.Context, id uint) (*dto.ChatResponse, error) {
 	if id == 0 {
 		return nil, ErrInvalid
 	}
-	chat, err := u.service.GetChatByID(id)
+	chat, err := u.service.GetChatByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -80,7 +81,7 @@ func (u *ChatUseCase) GetChatByID(id uint) (*dto.ChatResponse, error) {
 	chatResponse := dto.NewChatResponse(chat.ID, chat.CreatedAt, chat.UpdatedAt, users, messages)
 	return chatResponse, nil
 }
-func (u *ChatUseCase) GetFilteredChats(filters map[string]string) ([]dto.ChatResponse, error) {
+func (u *ChatUseCase) GetFilteredChats(ctx context.Context, filters map[string]string) ([]dto.ChatResponse, error) {
 	// Validar el orden si está presente
 	if order, exists := filters["order"]; exists {
 		if order != "asc" && order != "desc" {
@@ -96,7 +97,7 @@ func (u *ChatUseCase) GetFilteredChats(filters map[string]string) ([]dto.ChatRes
 		}
 	}
 
-	chats, err := u.service.GetFilteredChats(filters)
+	chats, err := u.service.GetFilteredChats(ctx, filters)
 	if err != nil {
 		return nil, err
 	}

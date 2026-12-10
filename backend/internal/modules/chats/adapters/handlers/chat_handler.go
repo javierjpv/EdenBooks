@@ -21,19 +21,21 @@ func NewChatHandler(useCase usecases.ChatUseCase) *ChatHandler {
 }
 
 func (h *ChatHandler) CreateChat(c echo.Context) error {
+	ctx := c.Request().Context()
 	var chat dto.ChatRequest
 
 	if err := c.Bind(&chat); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "error al recoger los datos"})
 	}
 
-	if _, err := h.useCase.CreateChat(chat); err != nil {
+	if _, err := h.useCase.CreateChat(ctx, chat); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al crear la chat"})
 	}
 	return c.JSON(http.StatusCreated, map[string]string{"chat": "chat creada correctamente"})
 }
 
 func (h *ChatHandler) CreateChatWithUsers(c echo.Context) error {
+	ctx := c.Request().Context()
 	var req struct {
 		// Chat dto.ChatDTO `json:"chat"`
 		UserIDs []uint `json:"userIDs"`
@@ -44,7 +46,7 @@ func (h *ChatHandler) CreateChatWithUsers(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "error al recoger los datos"})
 	}
 
-	chat, err := h.useCase.CreateChatWithUsers(req.UserIDs)
+	chat, err := h.useCase.CreateChatWithUsers(ctx, req.UserIDs)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al crear la chat"})
 	}
@@ -52,6 +54,7 @@ func (h *ChatHandler) CreateChatWithUsers(c echo.Context) error {
 
 }
 func (h *ChatHandler) UpdateChat(c echo.Context) error {
+	ctx := c.Request().Context()
 	var chat dto.ChatRequest
 	chatID := c.Param("id")
 	id, err := strconv.Atoi(chatID)
@@ -62,7 +65,7 @@ func (h *ChatHandler) UpdateChat(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "error al recoger los datos"})
 	}
 
-	if err := h.useCase.UpdateChat(uint(id), chat); err != nil {
+	if err := h.useCase.UpdateChat(ctx, uint(id), chat); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al actualizar la chat"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"chat": "chat actualizada correctamente"})
@@ -71,13 +74,14 @@ func (h *ChatHandler) UpdateChat(c echo.Context) error {
 }
 
 func (h *ChatHandler) DeleteChat(c echo.Context) error {
+	ctx := c.Request().Context()
 	chatID := c.Param("id")
 	id, err := strconv.Atoi(chatID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
 
-	if err := h.useCase.DeleteChat(uint(id)); err != nil {
+	if err := h.useCase.DeleteChat(ctx, uint(id)); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al borrar la chat"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"chat": "chat borrada correctamente"})
@@ -85,12 +89,13 @@ func (h *ChatHandler) DeleteChat(c echo.Context) error {
 }
 
 func (h *ChatHandler) GetChatByID(c echo.Context) error {
+	ctx := c.Request().Context()
 	chatID := c.Param("id")
 	id, err := strconv.Atoi(chatID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
-	chat, err := h.useCase.GetChatByID(uint(id))
+	chat, err := h.useCase.GetChatByID(ctx, uint(id))
 	if err != nil {
 		return c.JSON(http.StatusNotFound, map[string]string{"error": "Error al obtener la chat"})
 	}
@@ -98,6 +103,7 @@ func (h *ChatHandler) GetChatByID(c echo.Context) error {
 }
 
 func (h *ChatHandler) GetFilteredChats(c echo.Context) error {
+	ctx := c.Request().Context()
 	// Extraer todos los filtros dinámicos de la URL
 	// filters := make(map[string]string)
 	// for key, values := range c.QueryParams() {
@@ -129,7 +135,7 @@ func (h *ChatHandler) GetFilteredChats(c echo.Context) error {
 	}
 	// Agregar el userID como un filtro obligatorio
 	filters["user_id"] = fmt.Sprintf("%d", userID)
-	chats, err := h.useCase.GetFilteredChats(filters)
+	chats, err := h.useCase.GetFilteredChats(ctx, filters)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}

@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"context"
 	"log"
 	"strconv"
 
@@ -17,19 +18,19 @@ func NewChatRepository(db *gorm.DB) *ChatRepository {
 	return &ChatRepository{db: db}
 }
 
-func (r *ChatRepository) CreateChat(chat *entities.Chat) (*entities.Chat, error) {
-	if err := r.db.Create(chat).Error; err != nil {
+func (r *ChatRepository) CreateChat(ctx context.Context, chat *entities.Chat) (*entities.Chat, error) {
+	if err := r.db.WithContext(ctx).Create(chat).Error; err != nil {
 		return nil, err
 	}
 	return chat, nil
 
 }
 
-func (r *ChatRepository) CreateChatWithUsers(chat *entities.Chat, userIDs []uint) (*entities.Chat, error) {
+func (r *ChatRepository) CreateChatWithUsers(ctx context.Context, chat *entities.Chat, userIDs []uint) (*entities.Chat, error) {
 	log.Printf("🔹 Iniciando la creación del chat con usuarios: %v\n", userIDs)
 	var existingChat entities.Chat
 
-	err := r.db.
+	err := r.db.WithContext(ctx).
 		Joins("JOIN user_chats ON user_chats.chat_id = chats.id").
 		Where("user_chats.user_id IN (?)", userIDs).
 		Group("chats.id").
@@ -50,19 +51,19 @@ func (r *ChatRepository) CreateChatWithUsers(chat *entities.Chat, userIDs []uint
 	log.Printf("🔹 No se encontró chat existente, creando uno nuevo...")
 
 	var users []userEntities.User
-	if err := r.db.Find(&users, userIDs).Error; err != nil {
+	if err := r.db.WithContext(ctx).Find(&users, userIDs).Error; err != nil {
 		return nil, err
 	}
 
 	// Asociar los usuarios al chat
 	chat.Users = users
 	// Crear el chat
-	if err := r.db.Create(&chat).Error; err != nil {
+	if err := r.db.WithContext(ctx).Create(&chat).Error; err != nil {
 		return nil, err
 	}
 	log.Printf("Chat creado con ID: %d\n", chat.ID)
 
-	if err := r.db.Preload("Users").First(&chat, chat.ID).Error; err != nil {
+	if err := r.db.WithContext(ctx).Preload("Users").First(&chat, chat.ID).Error; err != nil {
 		return nil, err
 	}
 
@@ -70,8 +71,8 @@ func (r *ChatRepository) CreateChatWithUsers(chat *entities.Chat, userIDs []uint
 
 }
 
-func (r *ChatRepository) UpdateChat(chat *entities.Chat) error {
-	result := r.db.Model(&entities.Chat{}).Where("id = ?", chat.ID).Updates(chat)
+func (r *ChatRepository) UpdateChat(ctx context.Context, chat *entities.Chat) error {
+	result := r.db.WithContext(ctx).Model(&entities.Chat{}).Where("id = ?", chat.ID).Updates(chat)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -81,8 +82,8 @@ func (r *ChatRepository) UpdateChat(chat *entities.Chat) error {
 	return nil
 }
 
-func (r *ChatRepository) DeleteChat(id uint) error {
-	result := r.db.Delete(&entities.Chat{}, id)
+func (r *ChatRepository) DeleteChat(ctx context.Context, id uint) error {
+	result := r.db.WithContext(ctx).Delete(&entities.Chat{}, id)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -91,17 +92,17 @@ func (r *ChatRepository) DeleteChat(id uint) error {
 	}
 	return nil
 }
-func (r *ChatRepository) GetChatByID(id uint) (*entities.Chat, error) {
+func (r *ChatRepository) GetChatByID(ctx context.Context, id uint) (*entities.Chat, error) {
 	var chat entities.Chat
-	err := r.db.Preload("Users").Preload("Messages").First(&chat, id).Error
+	err := r.db.WithContext(ctx).Preload("Users").Preload("Messages").First(&chat, id).Error
 	if err != nil {
 		return nil, err
 	}
 	return &chat, nil
 }
-func (r *ChatRepository) GetFilteredChats(filters map[string]string) ([]entities.Chat, error) {
+func (r *ChatRepository) GetFilteredChats(ctx context.Context, filters map[string]string) ([]entities.Chat, error) {
 	var chats []entities.Chat
-	query := r.db
+	query := r.db.WithContext(ctx)
 	for key, value := range filters {
 		switch key {
 		case "user_id":
