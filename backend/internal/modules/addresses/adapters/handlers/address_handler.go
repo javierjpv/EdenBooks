@@ -18,18 +18,20 @@ func NewAddressHandler(useCase usecases.AddressUseCase) *AddressHandler {
 }
 
 func (h *AddressHandler) CreateAddress(c echo.Context) error {
+	ctx:=c.Request().Context()
 	var address dto.AddressRequest
 	//se pasa como un puntero ya que esto hace que pase de ser un json a ser un objeto de go
 	if err := c.Bind(&address); err != nil {
 		return c.String(http.StatusBadRequest, "error al recoger los datos")
 	}
-	createdAddress, err := h.useCase.CreateAddress(address)
+	createdAddress, err := h.useCase.CreateAddress(ctx,address)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al crear la dirección"})
 	}
 	return c.JSON(http.StatusCreated, createdAddress)
 }
 func (h *AddressHandler) UpdateAddress(c echo.Context) error {
+	ctx:=c.Request().Context()
 	var address dto.AddressRequest
 	addressID := c.Param("id")
 	id, err := strconv.Atoi(addressID)
@@ -41,19 +43,20 @@ func (h *AddressHandler) UpdateAddress(c echo.Context) error {
 		return c.String(http.StatusBadRequest, "error al recoger los datos")
 	}
 
-	if err := h.useCase.UpdateAddress(uint(id), address); err != nil {
+	if err := h.useCase.UpdateAddress(ctx,uint(id), address); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al actualizar la dirección"})
 	}
-	return c.String(http.StatusCreated, "Direccion actualizada correctamente")
+	return c.String(http.StatusOK, "Direccion actualizada correctamente")
 }
 func (h *AddressHandler) GetAddress(c echo.Context) error {
+	ctx:=c.Request().Context()
 	addressID := c.Param("id")
 	id, err := strconv.Atoi(addressID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
 
-	address, err := h.useCase.GetAddressByID(uint(id))
+	address, err := h.useCase.GetAddressByID(ctx,uint(id))
 	if err != nil {
 		return c.JSON(http.StatusNotFound, map[string]string{"error": "Dirección no encontrada"})
 	}
@@ -61,6 +64,7 @@ func (h *AddressHandler) GetAddress(c echo.Context) error {
 }
 
 func (h *AddressHandler) GetFilteredAddresses(c echo.Context) error {
+	ctx:=c.Request().Context()
 	// Extraer todos los filtros dinámicos de la URL
 	filters := make(map[string]string)
 	for key, values := range c.QueryParams() {
@@ -69,7 +73,7 @@ func (h *AddressHandler) GetFilteredAddresses(c echo.Context) error {
 		}
 	}
 
-	addresses, err := h.useCase.GetFilteredAddresses(filters)
+	addresses, err := h.useCase.GetFilteredAddresses(ctx,filters)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}

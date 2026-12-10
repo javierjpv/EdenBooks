@@ -1,6 +1,7 @@
 package usecases
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/javierjpv/edenBooks/internal/modules/addresses/application/dto"
@@ -21,7 +22,7 @@ func NewAddressUseCase(service services.AddressService) *AddressUseCase {
 	return &AddressUseCase{service: service}
 }
 
-func (u *AddressUseCase) CreateAddress(a dto.AddressRequest) (*dto.AddressResponse, error) {
+func (u *AddressUseCase) CreateAddress(ctx context.Context,a dto.AddressRequest) (*dto.AddressResponse, error) {
 	if a.City == "" || a.Province == "" || a.PostalCode == "" || a.Country == "" || a.Street == "" {
 		return nil, ErrMissingFields
 	}
@@ -29,7 +30,7 @@ func (u *AddressUseCase) CreateAddress(a dto.AddressRequest) (*dto.AddressRespon
 		return nil, fmt.Errorf("adrees number can not be <= 0")
 	}
 	addressEntity := entities.NewAddress(a.City, a.Province, a.PostalCode, a.Country)
-	createdAddress, err := u.service.CreateAddress(addressEntity)
+	createdAddress, err := u.service.CreateAddress(ctx, addressEntity)
 	if err != nil {
 		return nil, err
 	}
@@ -37,7 +38,7 @@ func (u *AddressUseCase) CreateAddress(a dto.AddressRequest) (*dto.AddressRespon
 	return addressResponse, nil
 }
 
-func (u *AddressUseCase) UpdateAddress(id uint, a dto.AddressRequest) error {
+func (u *AddressUseCase) UpdateAddress(ctx context.Context,id uint, a dto.AddressRequest) error {
 	if id == 0 {
 		return ErrInvalidID
 	}
@@ -49,28 +50,28 @@ func (u *AddressUseCase) UpdateAddress(id uint, a dto.AddressRequest) error {
 	}
 	addressEntity := entities.NewAddress(a.City, a.Province, a.PostalCode, a.Country)
 	addressEntity.ID = id
-	return u.service.UpdateAddress(addressEntity)
+	return u.service.UpdateAddress(ctx,addressEntity)
 }
 
-func (u *AddressUseCase) DeleteAddress(id uint) error {
+func (u *AddressUseCase) DeleteAddress(ctx context.Context,id uint) error {
 	if id == 0 {
 		return ErrInvalidID
 	}
-	return u.service.DeleteAddress(id)
+	return u.service.DeleteAddress(ctx,id)
 }
 
-func (u *AddressUseCase) GetAddressByID(id uint) (*dto.AddressResponse, error) {
+func (u *AddressUseCase) GetAddressByID(ctx context.Context,id uint) (*dto.AddressResponse, error) {
 	if id == 0 {
 		return nil, ErrInvalidID
 	}
-	address, err := u.service.GetAddressByID(id)
+	address, err := u.service.GetAddressByID(ctx,id)
 	if err != nil {
 		return nil, err
 	}
 	addressResponse := dto.NewAddressResponse(address.ID, address.City, address.Province, address.PostalCode, address.Country, address.Street, address.Number)
 	return addressResponse, nil
 }
-func (u *AddressUseCase) GetFilteredAddresses(filters map[string]string) ([]dto.AddressResponse, error) {
+func (u *AddressUseCase) GetFilteredAddresses(ctx context.Context,filters map[string]string) ([]dto.AddressResponse, error) {
 	// Validar el orden si está presente
 	if order, exists := filters["order"]; exists {
 		if order != "asc" && order != "desc" {
@@ -86,7 +87,7 @@ func (u *AddressUseCase) GetFilteredAddresses(filters map[string]string) ([]dto.
 		}
 	}
 
-	addresses, err := u.service.GetFilteredAddresses(filters)
+	addresses, err := u.service.GetFilteredAddresses(ctx,filters)
 	if err != nil {
 		return nil, err
 	}

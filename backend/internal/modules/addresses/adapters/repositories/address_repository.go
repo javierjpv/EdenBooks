@@ -2,6 +2,7 @@ package repositories
 
 import (
 	// "fmt"
+	"context"
 	"errors"
 	"strconv"
 
@@ -17,23 +18,23 @@ func NewAddressRepository(db *gorm.DB) *AddressRepository {
 	return &AddressRepository{db: db}
 }
 
-func (r *AddressRepository) CreateAddress(address *entities.Address) (*entities.Address, error) {
-	existingAddress, exist, err := r.CheckExistingAddress(address)
+func (r *AddressRepository) CreateAddress(ctx context.Context,address *entities.Address) (*entities.Address, error) {
+	existingAddress, exist, err := r.CheckExistingAddress(ctx,address)
 	if err != nil {
 		return nil, err
 	}
 	if exist {
 		return existingAddress, nil
 	}
-	result := r.db.Create(address)
+	result := r.db.WithContext(ctx).Create(address)
 	if result.Error != nil {
 		return nil, err
 	}
 	return address, nil
 }
 
-func (r *AddressRepository) UpdateAddress(address *entities.Address) error {
-	result := r.db.Model(&entities.Address{}).Where("id = ?", address.ID).Updates(address)
+func (r *AddressRepository) UpdateAddress(ctx context.Context, address *entities.Address) error {
+	result := r.db.WithContext(ctx).Model(&entities.Address{}).Where("id = ?", address.ID).Updates(address)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -43,8 +44,8 @@ func (r *AddressRepository) UpdateAddress(address *entities.Address) error {
 	return nil
 }
 
-func (r *AddressRepository) DeleteAddress(id uint) error {
-	result := r.db.Delete(&entities.Address{}, id)
+func (r *AddressRepository) DeleteAddress(ctx context.Context, id uint) error {
+	result := r.db.WithContext(ctx).Delete(&entities.Address{}, id)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -54,18 +55,18 @@ func (r *AddressRepository) DeleteAddress(id uint) error {
 	return nil
 }
 
-func (r *AddressRepository) GetAddressByID(id uint) (*entities.Address, error) {
+func (r *AddressRepository) GetAddressByID(ctx context.Context, id uint) (*entities.Address, error) {
 	var address entities.Address //aqui es necesario crearla ya que se guardara ahi mismo el resultado
-	err := r.db.First(&address, id).Error
+	err := r.db.WithContext(ctx).First(&address, id).Error
 	if err != nil {
 		return nil, err
 	}
 	return &address, nil
 }
-func (r *AddressRepository) CheckExistingAddress(address *entities.Address) (*entities.Address, bool, error) {
+func (r *AddressRepository) CheckExistingAddress(ctx context.Context, address *entities.Address) (*entities.Address, bool, error) {
 	var existingAddress entities.Address
 
-	err := r.db.Where(
+	err := r.db.WithContext(ctx).Where(
 		"country = ? AND province = ? AND city = ? AND postal_code = ? AND number = ? AND street = ?",
 		address.Country, address.Province, address.City, address.PostalCode, address.Number, address.Street,
 	).First(&existingAddress).Error
@@ -80,9 +81,9 @@ func (r *AddressRepository) CheckExistingAddress(address *entities.Address) (*en
 	return &existingAddress, true, nil
 }
 
-func (r *AddressRepository) GetFilteredAddresses(filters map[string]string) ([]entities.Address, error) {
+func (r *AddressRepository) GetFilteredAddresses(ctx context.Context, filters map[string]string) ([]entities.Address, error) {
 	var addresses []entities.Address
-	query := r.db
+	query := r.db.WithContext(ctx)
 
 	// Aplicar dinámicamente los filtros
 	for key, value := range filters {

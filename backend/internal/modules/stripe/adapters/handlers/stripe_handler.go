@@ -46,6 +46,7 @@ func NewStripeHandler(eventBusService eventBusService.EventBus, orderUsecase *or
 }
 
 func (h *StripeHandler) CreateCheckoutSession(c echo.Context) error {
+	ctx := c.Request().Context()
 	body, _ := io.ReadAll(c.Request().Body)
 	log.Printf("Payload recibido en StripeHandler: %s", string(body))
 	c.Request().Body = io.NopCloser(bytes.NewReader(body)) // <- para que c.Bind funcione luego
@@ -65,7 +66,7 @@ func (h *StripeHandler) CreateCheckoutSession(c echo.Context) error {
 		req.Shipping.Number,
 	)
 
-	createdAddress, err := h.addressUseCase.CreateAddress(addressDto)
+	createdAddress, err := h.addressUseCase.CreateAddress(ctx, addressDto)
 	if err != nil {
 		log.Println("Error al crear la direccion:", err)
 	}

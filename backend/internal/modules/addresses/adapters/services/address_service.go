@@ -1,6 +1,8 @@
 package services
 
 import (
+	"context"
+
 	"github.com/javierjpv/edenBooks/internal/modules/addresses/domain/entities"
 	"github.com/javierjpv/edenBooks/internal/modules/addresses/domain/ports/repositories"
 )
@@ -14,28 +16,27 @@ func NewAddressService(repo repositories.AddressRepository) *AddressService { //
 	return &AddressService{repo: repo}
 }
 
-func (s *AddressService) CreateAddress(a *entities.Address) (*entities.Address, error) {
-	return s.repo.CreateAddress(a)
+func (s *AddressService) CreateAddress(ctx context.Context,a *entities.Address) (*entities.Address, error) {
+	return s.repo.CreateAddress(ctx, a)
 
 }
 
-func (s *AddressService) UpdateAddress(a *entities.Address) error {
-	return s.repo.UpdateAddress(a)
+func (s *AddressService) UpdateAddress(ctx context.Context,a *entities.Address) error {
+	return s.repo.UpdateAddress(ctx,a)
 
 }
 
-func (s *AddressService) DeleteAddress(id uint) error {
-	return s.repo.DeleteAddress(id)
+func (s *AddressService) DeleteAddress(ctx context.Context,id uint) error {
+	return s.repo.DeleteAddress(ctx,id)
 }
 
-func (s *AddressService) GetAddressByID(id uint) (*entities.Address, error) {
-	return s.repo.GetAddressByID(id)
+func (s *AddressService) GetAddressByID(ctx context.Context,id uint) (*entities.Address, error) {
+	return s.repo.GetAddressByID(ctx,id)
 
 }
-func (s *AddressService) CheckExistingAdress(a entities.Address) (bool, error) {
-	return false, nil
-
+func (s *AddressService) CheckExistingAdress(ctx context.Context,a *entities.Address) (*entities.Address,bool, error) {
+	return s.repo.CheckExistingAddress(ctx,a)
 }
-func (s *AddressService) GetFilteredAddresses(filters map[string]string) ([]entities.Address, error) {
-	return s.repo.GetFilteredAddresses(filters)
+func (s *AddressService) GetFilteredAddresses(ctx context.Context,filters map[string]string) ([]entities.Address, error) {
+	return s.repo.GetFilteredAddresses(ctx,filters)
 }
