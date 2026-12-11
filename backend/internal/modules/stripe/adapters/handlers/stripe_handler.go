@@ -107,7 +107,7 @@ func (h *StripeHandler) CreateCheckoutSession(c echo.Context) error {
 	}
 	productIds := []uint{uint(req.ProductID)}
 
-	if err := h.orderUsecase.CheckOrder(order, productIds); err != nil {
+	if err := h.orderUsecase.CheckOrder(ctx,order, productIds); err != nil {
 		log.Println(err)
 		return c.JSON(http.StatusBadRequest, err.Error())
 	}
