@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"context"
 	"strconv"
 
 	"github.com/javierjpv/edenBooks/internal/modules/orders/domain/entities"
@@ -15,15 +16,15 @@ func NewOrderRepository(db *gorm.DB)*OrderRepository{
 	return &OrderRepository{db: db}
 }
 
-func (r *OrderRepository)CreateOrder(order *entities.Order)(uint,error){
-	if err:=r.db.Create(order).Error; err!=nil {
+func (r *OrderRepository)CreateOrder(ctx context.Context, order *entities.Order)(uint,error){
+	if err:=r.db.WithContext(ctx).Create(order).Error; err!=nil {
 		return 0,err
 	}
 	return order.ID,nil
 
 }
-func (r *OrderRepository) UpdateOrder(o *entities.Order) error {
-    result := r.db.Model(&entities.Order{}).Where("id = ?", o.ID).Updates(o)
+func (r *OrderRepository) UpdateOrder(ctx context.Context, o *entities.Order) error {
+    result := r.db.WithContext(ctx).Model(&entities.Order{}).Where("id = ?", o.ID).Updates(o)
     if result.Error != nil {
         return result.Error
     }
@@ -33,8 +34,8 @@ func (r *OrderRepository) UpdateOrder(o *entities.Order) error {
     return nil
 }
 
-func (r *OrderRepository) DeleteOrder(id uint) error {
-    result := r.db.Delete(&entities.Order{}, id)
+func (r *OrderRepository) DeleteOrder(ctx context.Context, id uint) error {
+    result := r.db.WithContext(ctx).Delete(&entities.Order{}, id)
     if result.Error != nil {
         return result.Error
     }
@@ -44,17 +45,17 @@ func (r *OrderRepository) DeleteOrder(id uint) error {
     return nil
 }
 
-func (r *OrderRepository)GetOrderByID(id uint) (*entities.Order,error){
+func (r *OrderRepository)GetOrderByID(ctx context.Context, id uint) (*entities.Order,error){
 	var order entities.Order 
-	err:=r.db.First(&order,id).Error
+	err:=r.db.WithContext(ctx).First(&order,id).Error
 	if err!=nil {
 		return nil,err
 	}
 	return &order,nil
 }
-func (r *OrderRepository) GetFilteredOrders(filters map[string]string) (*[]entities.Order, error) {
+func (r *OrderRepository) GetFilteredOrders(ctx context.Context, filters map[string]string) (*[]entities.Order, error) {
 	var orders []entities.Order
-	query := r.db
+	query := r.db.WithContext(ctx)
 
 	// Aplicar filtros dinámicos
 	for key, value := range filters {

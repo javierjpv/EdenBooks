@@ -1,10 +1,12 @@
 package usecases
 
 import (
+	"context"
 	"fmt"
-"github.com/javierjpv/edenBooks/internal/modules/orders/domain/ports/services"
+
 	"github.com/javierjpv/edenBooks/internal/modules/orders/application/dto"
 	"github.com/javierjpv/edenBooks/internal/modules/orders/domain/entities"
+	"github.com/javierjpv/edenBooks/internal/modules/orders/domain/ports/services"
 )
 
 
@@ -21,7 +23,7 @@ func NewOrderUseCase(service services.OrderService) *OrderUseCase {
 	return &OrderUseCase{service: service}
 }
 
-func (u *OrderUseCase) CheckOrder(o dto.OrderRequest, productsIDs []uint) error {
+func (u *OrderUseCase) CheckOrder(ctx context.Context, o dto.OrderRequest, productsIDs []uint) error {
 	if o.State == "" {
 		return ErrMissingFields
 	}
@@ -35,10 +37,10 @@ func (u *OrderUseCase) CheckOrder(o dto.OrderRequest, productsIDs []uint) error 
 	}
 
 	orderEntity := entities.NewOrder(o.State, o.UserID, o.AddressID, o.CarrierID, o.TransactionID)
-	return u.service.CheckOrder(orderEntity, productsIDs)
+	return u.service.CheckOrder(ctx, orderEntity, productsIDs)
 }
 
-func (u *OrderUseCase) CreateOrder(o dto.OrderRequest, productsIDs []uint) error {
+func (u *OrderUseCase) CreateOrder(ctx context.Context, o dto.OrderRequest, productsIDs []uint) error {
 	if o.State == "" {
 		return ErrMissingFields
 	}
@@ -52,10 +54,10 @@ func (u *OrderUseCase) CreateOrder(o dto.OrderRequest, productsIDs []uint) error
 	}
 
 	orderEntity := entities.NewOrder(o.State, o.UserID, o.AddressID, o.CarrierID, o.TransactionID)
-	return u.service.CreateOrder(orderEntity, productsIDs)
+	return u.service.CreateOrder(ctx, orderEntity, productsIDs)
 }
 
-func (u *OrderUseCase) UpdateOrder(id uint, o dto.OrderRequest) error {
+func (u *OrderUseCase) UpdateOrder(ctx context.Context, id uint, o dto.OrderRequest) error {
 	if o.State == "" {
 		return ErrMissingFields
 	}
@@ -66,27 +68,27 @@ func (u *OrderUseCase) UpdateOrder(id uint, o dto.OrderRequest) error {
 	orderEntity := entities.NewOrder(o.State, o.UserID, o.AddressID, o.CarrierID, o.TransactionID)
 	orderEntity.ID = id // Asignamos el ID
 
-	return u.service.UpdateOrder(orderEntity) // Pasa *entities.Order
+	return u.service.UpdateOrder(ctx, orderEntity) // Pasa *entities.Order
 }
-func (u *OrderUseCase) DeleteOrder(id uint) error {
+func (u *OrderUseCase) DeleteOrder(ctx context.Context, id uint) error {
 	if id == 0 {
 		return ErrInvalid
 	}
-	return u.service.DeleteOrder(id)
+	return u.service.DeleteOrder(ctx, id)
 }
 
-func (u *OrderUseCase) GetOrderByID(id uint) (*dto.OrderResponse, error) {
+func (u *OrderUseCase) GetOrderByID(ctx context.Context, id uint) (*dto.OrderResponse, error) {
 	if id == 0 {
 		return nil, ErrInvalid
 	}
-	order, err := u.service.GetOrderByID(id)
+	order, err := u.service.GetOrderByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 	orderResponse := dto.NewOrderResponse(order.ID, order.CreatedAt, order.UpdatedAt, order.State, order.UserID, order.AddressID, order.CarrierID, order.TransactionID)
 	return orderResponse, nil
 }
-func (u *OrderUseCase) GetFilteredOrders(filters map[string]string) ([]dto.OrderResponse, error) {
+func (u *OrderUseCase) GetFilteredOrders(ctx context.Context, filters map[string]string) ([]dto.OrderResponse, error) {
 	// Validar el orden si está presente
 	if ord, exists := filters["order"]; exists {
 		if ord != "asc" && ord != "desc" {
@@ -103,7 +105,7 @@ func (u *OrderUseCase) GetFilteredOrders(filters map[string]string) ([]dto.Order
 	}
 
 	// return u.service.GetFilteredOrderes(filters)
-	orders, err := u.service.GetFilteredOrders(filters)
+	orders, err := u.service.GetFilteredOrders(ctx, filters)
 	if err != nil {
 		return nil, err
 	}

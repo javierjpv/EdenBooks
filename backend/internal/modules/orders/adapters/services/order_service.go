@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"fmt"
 	"log"
 
@@ -30,8 +31,8 @@ func NewOrderService(repo repositories.OrderRepository, productService productSe
 	return &OrderService{repo: repo, productService: productService, addressService: addressService, carrierService: carrierService, userService: userService, eventBusService: eventBusService}
 }
 
-func (s *OrderService) AddOrderIDToProducts(orderID uint, productsIDs []uint) error {
-	order, err := s.repo.GetOrderByID(orderID)
+func (s *OrderService) AddOrderIDToProducts(ctx context.Context, orderID uint, productsIDs []uint) error {
+	order, err := s.repo.GetOrderByID(ctx, orderID)
 	if err != nil {
 		return fmt.Errorf("order does not exist: %w", err)
 	}
@@ -62,18 +63,18 @@ func (s *OrderService) AddOrderIDToProducts(orderID uint, productsIDs []uint) er
 
 	return nil
 }
-func (s *OrderService) CheckOrder(order *entities.Order, productsIDs []uint) error {
+func (s *OrderService) CheckOrder(ctx context.Context, order *entities.Order, productsIDs []uint) error {
 	if _, err := s.userService.GetUserByID(order.UserID); err != nil {
 		log.Printf("Error al verificar usuario %d: %v", order.UserID, err)
 		return err
 	}
 
-	if _, err := s.addressService.GetAddressByID(order.AddressID); err != nil {
+	if _, err := s.addressService.GetAddressByID(ctx, order.AddressID); err != nil {
 		log.Printf("Error al verificar dirección %d: %v", order.AddressID, err)
 		return err
 	}
 
-	if _, err := s.carrierService.GetCarrierByID(order.CarrierID); err != nil {
+	if _, err := s.carrierService.GetCarrierByID(ctx, order.CarrierID); err != nil {
 		log.Printf("Error al verificar transportista %d: %v", order.CarrierID, err)
 		return err
 	}
@@ -91,38 +92,38 @@ func (s *OrderService) CheckOrder(order *entities.Order, productsIDs []uint) err
 	return nil
 }
 
-func (s *OrderService) CreateOrder(order *entities.Order, productsIDs []uint) error {
-	if err := s.CheckOrder(order, productsIDs); err != nil {
+func (s *OrderService) CreateOrder(ctx context.Context, order *entities.Order, productsIDs []uint) error {
+	if err := s.CheckOrder(ctx, order, productsIDs); err != nil {
 		return err
 	}
 
-	orderID, err := s.repo.CreateOrder(order)
+	orderID, err := s.repo.CreateOrder(ctx, order)
 	if err != nil {
 		return err
 	}
 
-	if err := s.AddOrderIDToProducts(orderID, productsIDs); err != nil {
+	if err := s.AddOrderIDToProducts(ctx, orderID, productsIDs); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (s *OrderService) UpdateOrder(o *entities.Order) error {
-	return s.repo.UpdateOrder(o)
+func (s *OrderService) UpdateOrder(ctx context.Context, o *entities.Order) error {
+	return s.repo.UpdateOrder(ctx, o)
 }
-func (s *OrderService) DeleteOrder(id uint) error {
-	return s.repo.DeleteOrder(id)
+func (s *OrderService) DeleteOrder(ctx context.Context, id uint) error {
+	return s.repo.DeleteOrder(ctx, id)
 }
-func (s *OrderService) GetOrderByID(id uint) (*entities.Order, error) {
-	return s.repo.GetOrderByID(id)
+func (s *OrderService) GetOrderByID(ctx context.Context, id uint) (*entities.Order, error) {
+	return s.repo.GetOrderByID(ctx, id)
 }
 
-func (s *OrderService) GetFilteredOrders(filters map[string]string) (*[]entities.Order, error) {
-	return s.repo.GetFilteredOrders(filters)
+func (s *OrderService) GetFilteredOrders(ctx context.Context, filters map[string]string) (*[]entities.Order, error) {
+	return s.repo.GetFilteredOrders(ctx, filters)
 }
 
 // Suscribir al evento
-func (s *OrderService) ListenPaymentCreated() {
+func (s *OrderService) ListenPaymentCreated(ctx context.Context, ) {
 	err := s.eventBusService.Subscribe("payment.created", func(data interface{}) {
 		fmt.Println("Evento recibido en OrderService:", data)
 
@@ -149,7 +150,7 @@ func (s *OrderService) ListenPaymentCreated() {
 			fmt.Sprintf("%v", shippingMap["postal_code"]),
 		)
 		// Crear dirección pasando la Entidad (no el DTO)
-		createdAddress, err := s.addressService.CreateAddress(addressEntity)
+		createdAddress, err := s.addressService.CreateAddress(ctx, addressEntity)
 		if err != nil {
 			fmt.Println("Error al crear la dirección:", err)
 			return
@@ -181,7 +182,7 @@ func (s *OrderService) ListenPaymentCreated() {
 		productIds := []uint{productID}
 
 		orderEntity := entities.NewOrder("pagado", userID, createdAddress.ID, carrierID, transactionID)
-		err = s.CreateOrder(orderEntity, productIds)
+		err = s.CreateOrder(ctx, orderEntity, productIds)
 		if err != nil {
 			log.Printf(" Error al crear la orden para el usuario %v: %v\n", userID, err)
 			return

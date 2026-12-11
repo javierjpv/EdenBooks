@@ -1,22 +1,26 @@
 package services
 
-import "github.com/javierjpv/edenBooks/internal/modules/orders/domain/entities"
+import (
+	"context"
+
+	"github.com/javierjpv/edenBooks/internal/modules/orders/domain/entities"
+)
 
 //go:generate mockgen -source=order_service.go -destination=mocks/order_service_mock.go -package=mocks
 type OrderService interface {
-	CheckOrder(order *entities.Order, productIDs []uint) error
+	CheckOrder(ctx context.Context, order *entities.Order, productIDs []uint) error
 
-	AddOrderIDToProducts(orderID uint, productsIDs []uint) error
+	AddOrderIDToProducts(ctx context.Context, orderID uint, productsIDs []uint) error
 
-	CreateOrder(order *entities.Order, productIDs []uint) error
+	CreateOrder(ctx context.Context, order *entities.Order, productIDs []uint) error
 
-	UpdateOrder(order *entities.Order) error
+	UpdateOrder(ctx context.Context, order *entities.Order) error
 
-	DeleteOrder(id uint) error
+	DeleteOrder(ctx context.Context, id uint) error
 
-	GetOrderByID(id uint) (*entities.Order, error)
+	GetOrderByID(ctx context.Context, id uint) (*entities.Order, error)
 
-	GetFilteredOrders(filters map[string]string) (*[]entities.Order, error)
+	GetFilteredOrders(ctx context.Context, filters map[string]string) (*[]entities.Order, error)
 
-	ListenPaymentCreated()
+	ListenPaymentCreated(ctx context.Context)
 }

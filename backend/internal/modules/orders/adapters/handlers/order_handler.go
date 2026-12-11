@@ -21,6 +21,7 @@ func NewOrderHandler(useCase usecases.OrderUseCase) *OrderHandler {
 }
 
 func (h *OrderHandler) CreateOrder(c echo.Context) error {
+	ctx := c.Request().Context()
 	var req struct {
 		OrderDTO   dto.OrderRequest `json:"order"`
 		ProductIDs []uint           `json:"product_ids"`
@@ -32,13 +33,14 @@ func (h *OrderHandler) CreateOrder(c echo.Context) error {
 	if len(req.ProductIDs) == 0 {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Debe incluir al menos un producto en la orden"})
 	}
-	if err := h.useCase.CreateOrder(req.OrderDTO, req.ProductIDs); err != nil {
+	if err := h.useCase.CreateOrder(ctx, req.OrderDTO, req.ProductIDs); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al crear el order"})
 	}
 	return c.JSON(http.StatusCreated, map[string]string{"message": "order creado correctamente"})
 }
 
 func (h *OrderHandler) UpdateOrder(c echo.Context) error {
+	ctx := c.Request().Context()
 	var order dto.OrderRequest
 	orderID := c.Param("id")
 	id, err := strconv.Atoi(orderID)
@@ -48,7 +50,7 @@ func (h *OrderHandler) UpdateOrder(c echo.Context) error {
 	if err := c.Bind(&order); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "error al recoger los datos"})
 	}
-	if err := h.useCase.UpdateOrder(uint(id), order); err != nil {
+	if err := h.useCase.UpdateOrder(ctx, uint(id), order); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al actualizar el order"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"message": "order actualizado correctamente"})
@@ -57,13 +59,14 @@ func (h *OrderHandler) UpdateOrder(c echo.Context) error {
 }
 
 func (h *OrderHandler) DeleteOrder(c echo.Context) error {
+	ctx := c.Request().Context()
 	orderID := c.Param("id")
 	id, err := strconv.Atoi(orderID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
 
-	if err := h.useCase.DeleteOrder(uint(id)); err != nil {
+	if err := h.useCase.DeleteOrder(ctx, uint(id)); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al borrar el order"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"message": "order borrado correctamente"})
@@ -71,12 +74,13 @@ func (h *OrderHandler) DeleteOrder(c echo.Context) error {
 }
 
 func (h *OrderHandler) GetOrderByID(c echo.Context) error {
+	ctx := c.Request().Context()
 	orderID := c.Param("id")
 	id, err := strconv.Atoi(orderID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
-	order, err := h.useCase.GetOrderByID(uint(id))
+	order, err := h.useCase.GetOrderByID(ctx, uint(id))
 	if err != nil {
 		return c.JSON(http.StatusNotFound, map[string]string{"error": "Error al obtener el order"})
 	}
@@ -84,6 +88,7 @@ func (h *OrderHandler) GetOrderByID(c echo.Context) error {
 }
 
 func (h *OrderHandler) GetFilteredOrders(c echo.Context) error {
+	ctx := c.Request().Context()
 	fmt.Println("Procesando solicitud...")
 	// Obtener el token del encabezado Authorization
 	authHeader := c.Request().Header.Get("Authorization")
@@ -106,7 +111,7 @@ func (h *OrderHandler) GetFilteredOrders(c echo.Context) error {
 	}
 	// Agregar el userID como un filtro obligatorio
 	filters["user_id"] = fmt.Sprintf("%d", userID)
-	orders, err := h.useCase.GetFilteredOrders(filters)
+	orders, err := h.useCase.GetFilteredOrders(ctx, filters)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
