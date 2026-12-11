@@ -23,11 +23,12 @@ func NewUserHandler(useCase usecases.UserUseCase) *UserHandler {
 }
 
 func (h *UserHandler) Login(c echo.Context) error {
+	ctx:=c.Request().Context()
 	var user dto.UserRequest
 	if err := c.Bind(&user); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al recoger los datos"})
 	}
-	registredUser, err := h.useCase.Login(user.Email, user.Password)
+	registredUser, err := h.useCase.Login(ctx, user.Email, user.Password)
 
 	if err != nil {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Credenciales incorrectas"})
@@ -47,17 +48,18 @@ func (h *UserHandler) Login(c echo.Context) error {
 }
 
 func (h *UserHandler) Register(c echo.Context) error {
+	ctx:=c.Request().Context()
 	var user dto.UserRequest
 	if err := c.Bind(&user); err != nil {
 		// c.Logger().Error("Error al recoger los datos:", err)
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al recoger los datos"})
 	}
 
-	if err := h.useCase.Register(user); err != nil {
+	if err := h.useCase.Register(ctx, user); err != nil {
 		// c.Logger().Error("Error al registrar usuario:", err)
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Error al crear el usuario"})
 	}
-	registredUser, err := h.useCase.Login(user.Email, user.Password)
+	registredUser, err := h.useCase.Login(ctx, user.Email, user.Password)
 
 	if err != nil {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Credenciales incorrectas"})
@@ -77,12 +79,13 @@ func (h *UserHandler) Register(c echo.Context) error {
 }
 
 func (h *UserHandler) GetUserByID(c echo.Context) error {
+	ctx:=c.Request().Context()
 	userID := c.Param("id")
 	id, err := strconv.Atoi(userID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
-	userResponse, err := h.useCase.GetUserByID(uint(id))
+	userResponse, err := h.useCase.GetUserByID(ctx, uint(id))
 	if err != nil {
 		return c.JSON(http.StatusNotFound, map[string]string{"error": "Error al obtener el user"})
 	}
@@ -90,6 +93,7 @@ func (h *UserHandler) GetUserByID(c echo.Context) error {
 }
 
 func (h *UserHandler) UpdateUser(c echo.Context) error {
+	ctx:=c.Request().Context()
 	var user dto.UserRequest
 	userID := c.Param("id")
 	id, err := strconv.Atoi(userID)
@@ -100,7 +104,7 @@ func (h *UserHandler) UpdateUser(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "error al recoger los datos"})
 	}
 
-	if err := h.useCase.UpdateUser(uint(id), user); err != nil {
+	if err := h.useCase.UpdateUser(ctx, uint(id), user); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al actualizar el user"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"message": "user actualizado correctamente"})

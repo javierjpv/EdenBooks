@@ -1,6 +1,7 @@
 package usecases
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/javierjpv/edenBooks/internal/modules/users/application/dto"
@@ -21,22 +22,22 @@ func NewUserUseCase(service services.UserService) *UserUseCase {
 	return &UserUseCase{service: service}
 }
 
-func (u *UserUseCase) Register(user dto.UserRequest) error {
+func (u *UserUseCase) Register(ctx context.Context, user dto.UserRequest) error {
 
 	if user.Email == "" || user.Password == "" {
 		return ErrMissingFields
 	}
 	userEntity := entities.NewUser(user.Email, user.Password)
-	return u.service.Register(*userEntity)
+	return u.service.Register(ctx, *userEntity)
 }
 
-func (u *UserUseCase) Login(email string, password string) (*dto.UserResponse, error) {
+func (u *UserUseCase) Login(ctx context.Context, email string, password string) (*dto.UserResponse, error) {
 
 	if email == "" || password == "" {
 		return nil, ErrInvalid
 	}
 
-	user, err := u.service.Login(email, password)
+	user, err := u.service.Login(ctx, email, password)
 	if err != nil {
 		return nil, err
 	}
@@ -44,12 +45,12 @@ func (u *UserUseCase) Login(email string, password string) (*dto.UserResponse, e
 	return &userResponse, nil
 
 }
-func (u *UserUseCase) GetUserByID(id uint) (*dto.UserResponse, error) {
+func (u *UserUseCase) GetUserByID(ctx context.Context, id uint) (*dto.UserResponse, error) {
 	if id == 0 {
 		return nil, ErrInvalid
 	}
 
-	user, err := u.service.GetUserByID(id)
+	user, err := u.service.GetUserByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -57,8 +58,8 @@ func (u *UserUseCase) GetUserByID(id uint) (*dto.UserResponse, error) {
 	return &userResponse, nil
 }
 
-func (u *UserUseCase) UpdateUser(id uint, user dto.UserRequest) error {
+func (u *UserUseCase) UpdateUser(ctx context.Context, id uint, user dto.UserRequest) error {
 	userEntity := entities.NewUser(user.Email, user.Password)
 	userEntity.ID=id
-	return u.service.UpdateUser(userEntity)
+	return u.service.UpdateUser(ctx, userEntity)
 }
