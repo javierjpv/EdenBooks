@@ -1,13 +1,13 @@
 package usecases
 
 import (
+	"context"
 	"fmt"
 
-	"github.com/javierjpv/edenBooks/internal/modules/products/domain/ports/services"
 	"github.com/javierjpv/edenBooks/internal/modules/products/application/dto"
 	"github.com/javierjpv/edenBooks/internal/modules/products/domain/entities"
+	"github.com/javierjpv/edenBooks/internal/modules/products/domain/ports/services"
 )
-
 
 var (
 	ErrMissingFields = fmt.Errorf("all fields are required")
@@ -22,7 +22,7 @@ func NewProductUseCase(service services.ProductService) *ProductUseCase {
 	return &ProductUseCase{service: service}
 }
 
-func (u *ProductUseCase) CreateProduct(p dto.ProductRequest) error {
+func (u *ProductUseCase) CreateProduct(ctx context.Context, p dto.ProductRequest) error {
 	if p.Name == "" || p.Description == "" || p.ImageURL == "" {
 		return ErrMissingFields
 	}
@@ -33,10 +33,10 @@ func (u *ProductUseCase) CreateProduct(p dto.ProductRequest) error {
 		return ErrInvalid
 	}
 	productEntity := entities.NewProduct(p.Name, p.Description, p.Price, p.CategoryID, p.UserID, p.ImageURL)
-	return u.service.CreateProduct(productEntity)
+	return u.service.CreateProduct(ctx, productEntity)
 }
 
-func (u *ProductUseCase) UpdateProduct(id uint, p dto.ProductRequest) error {
+func (u *ProductUseCase) UpdateProduct(ctx context.Context, id uint, p dto.ProductRequest) error {
 	if p.Name == "" || p.Description == "" || p.ImageURL == "" {
 		return ErrMissingFields
 	}
@@ -51,14 +51,14 @@ func (u *ProductUseCase) UpdateProduct(id uint, p dto.ProductRequest) error {
 
 	productEntity.ID = id
 
-	return u.service.UpdateProduct(productEntity)
+	return u.service.UpdateProduct(ctx, productEntity)
 }
 
-func (u *ProductUseCase) DeleteProduct(id uint) error {
+func (u *ProductUseCase) DeleteProduct(ctx context.Context, id uint) error {
 	if id == 0 {
 		return ErrInvalid
 	}
-	return u.service.DeleteProduct(id)
+	return u.service.DeleteProduct(ctx, id)
 }
 
 // func (u *ProductUseCase)GetProductByID(id uint)(*entities.Product,error){
@@ -68,38 +68,38 @@ func (u *ProductUseCase) DeleteProduct(id uint) error {
 // 	return u.service.GetProductByID(id)
 // }
 
-func (u *ProductUseCase) GetProductByID(id uint, userID uint) (*dto.ProductResponse, error) {
+func (u *ProductUseCase) GetProductByID(ctx context.Context, id uint, userID uint) (*dto.ProductResponse, error) {
 	if id == 0 {
 		return nil, ErrInvalid
 	}
 
-	product, isFavorite, err := u.service.GetProductByIDWithFavorite(id, userID)
+	product, isFavorite, err := u.service.GetProductByIDWithFavorite(ctx, id, userID)
 	if err != nil {
 		return nil, err
 	}
 
 	return dto.NewProductResponse(product, isFavorite), nil
 }
-func (u *ProductUseCase) AddToFavorites(userID uint, productID uint) error {
+func (u *ProductUseCase) AddToFavorites(ctx context.Context, userID uint, productID uint) error {
 	if userID == 0 || productID == 0 {
 		return ErrInvalid
 	}
-	return u.service.AddToFavorites(userID, productID)
+	return u.service.AddToFavorites(ctx, userID, productID)
 }
 
-func (u *ProductUseCase) RemoveFromFavorites(userID uint, productID uint) error {
+func (u *ProductUseCase) RemoveFromFavorites(ctx context.Context, userID uint, productID uint) error {
 	if userID == 0 || productID == 0 {
 		return ErrInvalid
 	}
-	return u.service.RemoveFromFavorites(userID, productID)
+	return u.service.RemoveFromFavorites(ctx, userID, productID)
 }
-func (u *ProductUseCase) GetFavorites(userID uint) ([]entities.Product, error) {
+func (u *ProductUseCase) GetFavorites(ctx context.Context, userID uint) ([]entities.Product, error) {
 	if userID == 0 {
 		return nil, ErrInvalid
 	}
-	return u.service.GetFavorites(userID)
+	return u.service.GetFavorites(ctx, userID)
 }
-func (u *ProductUseCase) GetFilteredProducts(filters map[string]string) ([]entities.Product, error) {
+func (u *ProductUseCase) GetFilteredProducts(ctx context.Context, filters map[string]string) ([]entities.Product, error) {
 	// Validar el orden si está presente
 	if order, exists := filters["order"]; exists {
 		if order != "asc" && order != "desc" {
@@ -115,9 +115,9 @@ func (u *ProductUseCase) GetFilteredProducts(filters map[string]string) ([]entit
 		}
 	}
 
-	return u.service.GetFilteredProducts(filters)
+	return u.service.GetFilteredProducts(ctx, filters)
 }
-func (u *ProductUseCase) GetProductsWithFavorites(userID uint, filters map[string]string) ([]dto.ProductResponse, error) {
+func (u *ProductUseCase) GetProductsWithFavorites(ctx context.Context, userID uint, filters map[string]string) ([]dto.ProductResponse, error) {
 	if order, exists := filters["order"]; exists {
 		if order != "asc" && order != "desc" {
 			filters["order"] = "asc"
@@ -131,7 +131,7 @@ func (u *ProductUseCase) GetProductsWithFavorites(userID uint, filters map[strin
 		}
 	}
 
-	products, favFlags, err := u.service.GetProductsWithFavorites(userID, filters)
+	products, favFlags, err := u.service.GetProductsWithFavorites(ctx, userID, filters)
 	if err != nil {
 		return nil, err
 	}

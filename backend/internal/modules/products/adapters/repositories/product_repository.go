@@ -1,12 +1,14 @@
 package repositories
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"strconv"
+
 	"github.com/javierjpv/edenBooks/internal/modules/products/domain/entities"
 	userEntities "github.com/javierjpv/edenBooks/internal/modules/users/domain/entities"
 	"gorm.io/gorm"
-	"strconv"
 )
 
 type ProductRepository struct {
@@ -17,15 +19,15 @@ func NewProductRepository(db *gorm.DB) *ProductRepository {
 	return &ProductRepository{db: db}
 }
 
-func (r *ProductRepository) CreateProduct(product *entities.Product) error {
-	if err := r.db.Create(product).Error; err != nil {
+func (r *ProductRepository) CreateProduct(ctx context.Context, product *entities.Product) error {
+	if err := r.db.WithContext(ctx).Create(product).Error; err != nil {
 		return err
 	}
 	return nil
 
 }
-func (r *ProductRepository) UpdateProduct(p *entities.Product) error {
-	result := r.db.Model(&entities.Product{}).Where("id = ?", p.ID).Updates(p)
+func (r *ProductRepository) UpdateProduct(ctx context.Context, p *entities.Product) error {
+	result := r.db.WithContext(ctx).Model(&entities.Product{}).Where("id = ?", p.ID).Updates(p)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -35,8 +37,8 @@ func (r *ProductRepository) UpdateProduct(p *entities.Product) error {
 	return nil
 }
 
-func (r *ProductRepository) DeleteProduct(id uint) error {
-	result := r.db.Delete(&entities.Product{}, id)
+func (r *ProductRepository) DeleteProduct(ctx context.Context, id uint) error {
+	result := r.db.WithContext(ctx).Delete(&entities.Product{}, id)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -45,9 +47,9 @@ func (r *ProductRepository) DeleteProduct(id uint) error {
 	}
 	return nil
 }
-func (r *ProductRepository) GetProductByID(id uint) (*entities.Product, error) {
+func (r *ProductRepository) GetProductByID(ctx context.Context, id uint) (*entities.Product, error) {
 	var product entities.Product
-	err := r.db.First(&product, id).Error
+	err := r.db.WithContext(ctx).First(&product, id).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, fmt.Errorf("product with ID %d not found", id)
@@ -56,9 +58,9 @@ func (r *ProductRepository) GetProductByID(id uint) (*entities.Product, error) {
 	}
 	return &product, nil
 }
-func (r *ProductRepository) GetProductByIDWithFavorite(id uint, userID uint) (*entities.Product, bool, error) {
+func (r *ProductRepository) GetProductByIDWithFavorite(ctx context.Context, id uint, userID uint) (*entities.Product, bool, error) {
 	var product entities.Product
-	err := r.db.First(&product, id).Error
+	err := r.db.WithContext(ctx).First(&product, id).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, false, fmt.Errorf("product with ID %d not found", id)
@@ -68,7 +70,7 @@ func (r *ProductRepository) GetProductByIDWithFavorite(id uint, userID uint) (*e
 
 	// Verificar si el producto está en la lista de favoritos del usuario
 	var count int64
-	err = r.db.Table("user_favourites").
+	err = r.db.WithContext(ctx).Table("user_favourites").
 		Where("user_id = ? AND product_id = ?", userID, id).
 		Count(&count).Error
 	if err != nil {
@@ -80,26 +82,26 @@ func (r *ProductRepository) GetProductByIDWithFavorite(id uint, userID uint) (*e
 	// IsFavorite: count > 0, // Si count > 0, es favorito
 
 }
-func (r *ProductRepository) AddToFavorites(userID uint, productID uint) error {
+func (r *ProductRepository) AddToFavorites(ctx context.Context, userID uint, productID uint) error {
 	product := &entities.Product{}
 
-	if err := r.db.First(product, productID).Error; err != nil {
+	if err := r.db.WithContext(ctx).First(product, productID).Error; err != nil {
 		fmt.Println("Error: Producto con ID", productID, "no encontrado en la BD")
 		return fmt.Errorf("product with ID %d not found", productID)
 	}
 	// Agregar a favoritos
-	if err := r.db.Model(product).Association("FavoritedBy").Append(&userEntities.User{ID: userID}); err != nil {
+	if err := r.db.WithContext(ctx).Model(product).Association("FavoritedBy").Append(&userEntities.User{ID: userID}); err != nil {
 		fmt.Println("Error al agregar a favoritos:", err)
 		return err
 	}
 
 	return nil
 }
-func (r *ProductRepository) GetFavorites(userID uint) ([]entities.Product, error) {
+func (r *ProductRepository) GetFavorites(ctx context.Context, userID uint) ([]entities.Product, error) {
 	var products []entities.Product
 
 	// Realizamos el JOIN
-	err := r.db.
+	err := r.db.WithContext(ctx).
 		Joins("JOIN user_favourites uf ON uf.product_id = products.id").
 		Where("uf.user_id = ?", userID).
 		Find(&products).Error
@@ -112,16 +114,16 @@ func (r *ProductRepository) GetFavorites(userID uint) ([]entities.Product, error
 	return products, nil
 }
 
-func (r *ProductRepository) RemoveFromFavorites(userID uint, productID uint) error {
+func (r *ProductRepository) RemoveFromFavorites(ctx context.Context, userID uint, productID uint) error {
 	product := &entities.Product{}
 
-	if err := r.db.First(product, productID).Error; err != nil {
+	if err := r.db.WithContext(ctx).First(product, productID).Error; err != nil {
 		fmt.Println("product not found")
 		return fmt.Errorf("product with ID %d not found", productID)
 	}
 	// Verificar si el usuario tiene este producto en favoritos
 	var count int64
-	if err := r.db.Table("user_favourites").Where("user_id = ? AND product_id = ?", userID, productID).Count(&count).Error; err != nil {
+	if err := r.db.WithContext(ctx).Table("user_favourites").Where("user_id = ? AND product_id = ?", userID, productID).Count(&count).Error; err != nil {
 		fmt.Println("error buscando si esta en favoritos")
 		return err
 	}
@@ -132,15 +134,15 @@ func (r *ProductRepository) RemoveFromFavorites(userID uint, productID uint) err
 		return fmt.Errorf("user with ID %d does not have product with ID %d in favorites", userID, productID)
 	}
 
-	if err := r.db.Model(product).Association("FavoritedBy").Delete(&userEntities.User{ID: userID}); err != nil {
+	if err := r.db.WithContext(ctx).Model(product).Association("FavoritedBy").Delete(&userEntities.User{ID: userID}); err != nil {
 		return err
 	}
 
 	return nil
 }
-func (r *ProductRepository) GetFilteredProducts(filters map[string]string) ([]entities.Product, error) {
+func (r *ProductRepository) GetFilteredProducts(ctx context.Context, filters map[string]string) ([]entities.Product, error) {
 	var products []entities.Product
-	query := r.db
+	query := r.db.WithContext(ctx)
 
 	for key, value := range filters {
 		switch key {
@@ -193,11 +195,11 @@ func (r *ProductRepository) GetFilteredProducts(filters map[string]string) ([]en
 }
 
 // Función para obtener los productos y marcar si están en favoritosGetProductsWithFavorites
-func (r *ProductRepository) GetProductsWithFavorites(userID uint, filters map[string]string) ([]entities.Product, []bool, error) {
+func (r *ProductRepository) GetProductsWithFavorites(ctx context.Context, userID uint, filters map[string]string) ([]entities.Product, []bool, error) {
 	var products []entities.Product
 	var favoriteProductIDs []uint
 
-	query := r.db.Model(&entities.Product{})
+	query := r.db.WithContext(ctx).Model(&entities.Product{})
 
 	// Aplicar filtros
 	for key, value := range filters {
@@ -251,7 +253,7 @@ func (r *ProductRepository) GetProductsWithFavorites(userID uint, filters map[st
 	}
 
 	// Obtener los IDs de los favoritos del usuario
-	if err := r.db.Table("user_favourites").
+	if err := r.db.WithContext(ctx).Table("user_favourites").
 		Where("user_id = ?", userID).
 		Pluck("product_id", &favoriteProductIDs).Error; err != nil {
 		return nil, nil, err

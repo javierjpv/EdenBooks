@@ -21,19 +21,21 @@ func NewProductHandler(useCase usecases.ProductUseCase) *ProductHandler {
 }
 
 func (h *ProductHandler) CreateProduct(c echo.Context) error {
+	ctx:=c.Request().Context()
 	var product dto.ProductRequest
 
 	if err := c.Bind(&product); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "error al recoger los datos"})
 	}
 
-	if err := h.useCase.CreateProduct(product); err != nil {
+	if err := h.useCase.CreateProduct(ctx, product); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al crear el producto"})
 	}
 	return c.JSON(http.StatusCreated, map[string]string{"message": "producto creado correctamente"})
 }
 
 func (h *ProductHandler) UpdateProduct(c echo.Context) error {
+	ctx:=c.Request().Context()
 	var product dto.ProductRequest
 	productID := c.Param("id")
 	id, err := strconv.Atoi(productID)
@@ -44,7 +46,7 @@ func (h *ProductHandler) UpdateProduct(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "error al recoger los datos"})
 	}
 
-	if err := h.useCase.UpdateProduct(uint(id), product); err != nil {
+	if err := h.useCase.UpdateProduct(ctx, uint(id), product); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al actualizar el producto"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"message": "producto actualizado correctamente"})
@@ -53,13 +55,14 @@ func (h *ProductHandler) UpdateProduct(c echo.Context) error {
 }
 
 func (h *ProductHandler) DeleteProduct(c echo.Context) error {
+	ctx:=c.Request().Context()
 	productID := c.Param("id")
 	id, err := strconv.Atoi(productID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
 
-	if err := h.useCase.DeleteProduct(uint(id)); err != nil {
+	if err := h.useCase.DeleteProduct(ctx, uint(id)); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al borrar el producto"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"message": "producto borrado correctamente"})
@@ -67,6 +70,7 @@ func (h *ProductHandler) DeleteProduct(c echo.Context) error {
 }
 
 func (h *ProductHandler) GetProductByID(c echo.Context) error {
+	ctx:=c.Request().Context()
 	authHeader := c.Request().Header.Get("Authorization")
 	if authHeader == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Token no proporcionado"})
@@ -84,13 +88,14 @@ func (h *ProductHandler) GetProductByID(c echo.Context) error {
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
-	product, err := h.useCase.GetProductByID(uint(id), userID)
+	product, err := h.useCase.GetProductByID(ctx, uint(id), userID)
 	if err != nil {
 		return c.JSON(http.StatusNotFound, map[string]string{"error": "Error al obtener el producto"})
 	}
 	return c.JSON(http.StatusOK, product)
 }
 func (h *ProductHandler) AddToFavorites(c echo.Context) error {
+	ctx:=c.Request().Context()
 	authHeader := c.Request().Header.Get("Authorization")
 	if authHeader == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Token no proporcionado"})
@@ -107,13 +112,14 @@ func (h *ProductHandler) AddToFavorites(c echo.Context) error {
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
-	err = h.useCase.AddToFavorites(userID, uint(proID))
+	err = h.useCase.AddToFavorites(ctx, userID, uint(proID))
 	if err != nil {
 		return c.JSON(http.StatusNotFound, map[string]string{"error": "Error al añadir a favoritos el producto"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"message": "Añadido a favoritos"})
 }
 func (h *ProductHandler) RemoveFromFavorites(c echo.Context) error {
+	ctx:=c.Request().Context()
 	authHeader := c.Request().Header.Get("Authorization")
 	if authHeader == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Token no proporcionado"})
@@ -130,7 +136,7 @@ func (h *ProductHandler) RemoveFromFavorites(c echo.Context) error {
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
-	err = h.useCase.RemoveFromFavorites(userID, uint(proID))
+	err = h.useCase.RemoveFromFavorites(ctx, userID, uint(proID))
 	if err != nil {
 		return c.JSON(http.StatusNotFound, map[string]string{"error": "Error al eliminar de favoritos"})
 	}
@@ -138,6 +144,7 @@ func (h *ProductHandler) RemoveFromFavorites(c echo.Context) error {
 }
 
 func (h *ProductHandler) GetFavorites(c echo.Context) error {
+	ctx:=c.Request().Context()
 	authHeader := c.Request().Header.Get("Authorization")
 	if authHeader == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Token no proporcionado"})
@@ -150,7 +157,7 @@ func (h *ProductHandler) GetFavorites(c echo.Context) error {
 
 	fmt.Println("user_id", userID)
 
-	products, err := h.useCase.GetFavorites(userID)
+	products, err := h.useCase.GetFavorites(ctx, userID)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
@@ -176,6 +183,7 @@ func (h *ProductHandler) GetFavorites(c echo.Context) error {
 //		return c.JSON(http.StatusOK, products)
 //	}
 func (h *ProductHandler) GetProductsWithFavorites(c echo.Context) error {
+	ctx:=c.Request().Context()
 	authHeader := c.Request().Header.Get("Authorization")
 	if authHeader == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Token no proporcionado"})
@@ -195,7 +203,7 @@ func (h *ProductHandler) GetProductsWithFavorites(c echo.Context) error {
 		}
 	}
 
-	products, err := h.useCase.GetProductsWithFavorites(userID, filters)
+	products, err := h.useCase.GetProductsWithFavorites(ctx, userID, filters)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
