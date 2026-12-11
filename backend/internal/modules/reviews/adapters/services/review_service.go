@@ -1,6 +1,8 @@
 package services
 
 import (
+	"context"
+
 	"github.com/javierjpv/edenBooks/internal/modules/reviews/domain/entities"
 	"github.com/javierjpv/edenBooks/internal/modules/reviews/domain/ports/repositories"
 )
@@ -13,21 +15,21 @@ func NewReviewService(repo repositories.ReviewRepository) *ReviewService {
 	return &ReviewService{repo: repo}
 }
 
-func (s *ReviewService) CreateReview(r *entities.Review) error {
-	return s.repo.CreateReview(r)
+func (s *ReviewService) CreateReview(ctx context.Context, r *entities.Review) error {
+	return s.repo.CreateReview(ctx, r)
 }
 
-func (s *ReviewService) UpdateReview(r *entities.Review) error {
-	return s.repo.UpdateReview(r)
+func (s *ReviewService) UpdateReview(ctx context.Context, r *entities.Review) error {
+	return s.repo.UpdateReview(ctx, r)
 }
-func (s *ReviewService) DeleteReview(id uint) error {
-	if _, err := s.repo.GetReviewByID(id); err != nil {
+func (s *ReviewService) DeleteReview(ctx context.Context, id uint) error {
+	if _, err := s.repo.GetReviewByID(ctx, id); err != nil {
 	}
-	return s.repo.DeleteReview(id)
+	return s.repo.DeleteReview(ctx, id)
 }
-func (s *ReviewService) GetReviewByID(id uint) (*entities.Review, error) {
-	return s.repo.GetReviewByID(id)
+func (s *ReviewService) GetReviewByID(ctx context.Context, id uint) (*entities.Review, error) {
+	return s.repo.GetReviewByID(ctx, id)
 }
-func (s *ReviewService) GetFilteredReviews(filters map[string]string) ([]entities.Review, error) {
-	return s.repo.GetFilteredReviews(filters)
+func (s *ReviewService) GetFilteredReviews(ctx context.Context, filters map[string]string) ([]entities.Review, error) {
+	return s.repo.GetFilteredReviews(ctx, filters)
 }

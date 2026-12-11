@@ -18,19 +18,21 @@ func NewReviewHandler(useCase usecases.ReviewUseCase) *ReviewHandler {
 }
 
 func (h *ReviewHandler) CreateReview(c echo.Context) error {
+	ctx:=c.Request().Context()
 	var review dto.ReviewRequest
 
 	if err := c.Bind(&review); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "error al recoger los datos"})
 	}
 
-	if err := h.useCase.CreateReview(review); err != nil {
+	if err := h.useCase.CreateReview(ctx,review); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al crear la reseña"})
 	}
 	return c.JSON(http.StatusCreated, map[string]string{"message": "reseña creada correctamente"})
 }
 
 func (h *ReviewHandler) UpdateReview(c echo.Context) error {
+	ctx:=c.Request().Context()
 	var review dto.ReviewRequest
 	reviewID := c.Param("id")
 	id, err := strconv.Atoi(reviewID)
@@ -41,7 +43,7 @@ func (h *ReviewHandler) UpdateReview(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "error al recoger los datos"})
 	}
 
-	if err := h.useCase.UpdateReview(uint(id), review); err != nil {
+	if err := h.useCase.UpdateReview(ctx, uint(id), review); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al actualizar la reseña"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"message": "reseña actualizada correctamente"})
@@ -50,13 +52,14 @@ func (h *ReviewHandler) UpdateReview(c echo.Context) error {
 }
 
 func (h *ReviewHandler) DeleteReview(c echo.Context) error {
+	ctx:=c.Request().Context()
 	reviewID := c.Param("id")
 	id, err := strconv.Atoi(reviewID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
 
-	if err := h.useCase.DeleteReview(uint(id)); err != nil {
+	if err := h.useCase.DeleteReview(ctx, uint(id)); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al borrar la reseña"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"message": "reseña borrada correctamente"})
@@ -64,12 +67,13 @@ func (h *ReviewHandler) DeleteReview(c echo.Context) error {
 }
 
 func (h *ReviewHandler) GetReviewByID(c echo.Context) error {
+	ctx:=c.Request().Context()
 	reviewID := c.Param("id")
 	id, err := strconv.Atoi(reviewID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
-	review, err := h.useCase.GetReviewByID(uint(id))
+	review, err := h.useCase.GetReviewByID(ctx, uint(id))
 	if err != nil {
 		return c.JSON(http.StatusNotFound, map[string]string{"error": "Error al obtener la reseña"})
 	}
@@ -77,6 +81,7 @@ func (h *ReviewHandler) GetReviewByID(c echo.Context) error {
 }
 
 func (h *ReviewHandler) GetFilteredReviews(c echo.Context) error {
+	ctx:=c.Request().Context()
 	// Extraer todos los filtros dinámicos de la URL
 	filters := make(map[string]string)
 	for key, values := range c.QueryParams() {
@@ -85,7 +90,7 @@ func (h *ReviewHandler) GetFilteredReviews(c echo.Context) error {
 		}
 	}
 
-	reviews, err := h.useCase.GetFilteredReviews(filters)
+	reviews, err := h.useCase.GetFilteredReviews(ctx, filters)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}

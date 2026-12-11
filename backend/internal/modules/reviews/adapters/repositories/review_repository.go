@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"context"
 	"strconv"
 
 	"github.com/javierjpv/edenBooks/internal/modules/reviews/domain/entities"
@@ -15,15 +16,15 @@ func NewReviewRepository(db *gorm.DB) *ReviewRepository {
 	return &ReviewRepository{db: db}
 }
 
-func (r *ReviewRepository) CreateReview(review *entities.Review) error {
-	if err := r.db.Create(review).Error; err != nil {
+func (r *ReviewRepository) CreateReview(ctx context.Context, review *entities.Review) error {
+	if err := r.db.WithContext(ctx).Create(review).Error; err != nil {
 		return err
 	}
 	return nil
 
 }
-func (r *ReviewRepository) UpdateReview(rev *entities.Review) error {
-	result := r.db.Model(&entities.Review{}).Where("id = ?", rev.ID).Updates(rev)
+func (r *ReviewRepository) UpdateReview(ctx context.Context, rev *entities.Review) error {
+	result := r.db.WithContext(ctx).Model(&entities.Review{}).Where("id = ?", rev.ID).Updates(rev)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -33,8 +34,8 @@ func (r *ReviewRepository) UpdateReview(rev *entities.Review) error {
 	return nil
 }
 
-func (r *ReviewRepository) DeleteReview(id uint) error {
-	result := r.db.Delete(&entities.Review{}, id)
+func (r *ReviewRepository) DeleteReview(ctx context.Context, id uint) error {
+	result := r.db.WithContext(ctx).Delete(&entities.Review{}, id)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -43,17 +44,17 @@ func (r *ReviewRepository) DeleteReview(id uint) error {
 	}
 	return nil
 }
-func (r *ReviewRepository) GetReviewByID(id uint) (*entities.Review, error) {
+func (r *ReviewRepository) GetReviewByID(ctx context.Context, id uint) (*entities.Review, error) {
 	var review entities.Review
-	err := r.db.First(&review, id).Error
+	err := r.db.WithContext(ctx).First(&review, id).Error
 	if err != nil {
 		return nil, err
 	}
 	return &review, nil
 }
-func (r *ReviewRepository) GetFilteredReviews(filters map[string]string) ([]entities.Review, error) {
+func (r *ReviewRepository) GetFilteredReviews(ctx context.Context, filters map[string]string) ([]entities.Review, error) {
 	var reviews []entities.Review
-	query := r.db
+	query := r.db.WithContext(ctx)
 
 	// Aplicar filtros dinámicos
 	for key, value := range filters {

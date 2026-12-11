@@ -1,17 +1,19 @@
 package services
 
 import (
+	"context"
+
 	"github.com/javierjpv/edenBooks/internal/modules/reviews/domain/entities"
 )
 
 type ReviewService interface {
-	CreateReview(review *entities.Review) error
+	CreateReview(ctx context.Context, review *entities.Review) error
 
-	UpdateReview(r *entities.Review) error
+	UpdateReview(ctx context.Context, r *entities.Review) error
 
-	DeleteReview(id uint) error
+	DeleteReview(ctx context.Context, id uint) error
 
-	GetReviewByID(id uint) (*entities.Review, error)
+	GetReviewByID(ctx context.Context, id uint) (*entities.Review, error)
 
-	GetFilteredReviews(filters map[string]string) ([]entities.Review, error)
+	GetFilteredReviews(ctx context.Context, filters map[string]string) ([]entities.Review, error)
 }
