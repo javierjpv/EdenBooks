@@ -1,7 +1,9 @@
 package services
 
 import (
+	"context"
 	"fmt"
+
 	"github.com/javierjpv/edenBooks/internal/modules/notifications/domain/entities"
 	"github.com/javierjpv/edenBooks/internal/modules/notifications/domain/ports/repositories"
 	eventBusService "github.com/javierjpv/edenBooks/internal/shared/domain/services"
@@ -16,25 +18,25 @@ func NewNotificationService(repo repositories.NotificationRepository, eventBusSe
 	return &NotificationService{repo: repo, eventBusService: eventBusService}
 }
 
-func (s *NotificationService) CreateNotification(n *entities.Notification) error {
-	return s.repo.CreateNotification(n)
+func (s *NotificationService) CreateNotification(ctx context.Context, n *entities.Notification) error {
+	return s.repo.CreateNotification(ctx, n)
 }
 
-func (s *NotificationService) UpdateNotification(n *entities.Notification) error {
-	return s.repo.UpdateNotification(n)
+func (s *NotificationService) UpdateNotification(ctx context.Context, n *entities.Notification) error {
+	return s.repo.UpdateNotification(ctx, n)
 }
-func (s *NotificationService) DeleteNotification(id uint) error {
-	return s.repo.DeleteNotification(id)
+func (s *NotificationService) DeleteNotification(ctx context.Context, id uint) error {
+	return s.repo.DeleteNotification(ctx, id)
 }
-func (s *NotificationService) GetNotificationByID(id uint) (*entities.Notification, error) {
-	return s.repo.GetNotificationByID(id)
+func (s *NotificationService) GetNotificationByID(ctx context.Context, id uint) (*entities.Notification, error) {
+	return s.repo.GetNotificationByID(ctx, id)
 }
-func (s *NotificationService) GetFilteredNotifications(filters map[string]string) ([]entities.Notification, error) {
-	return s.repo.GetFilteredNotifications(filters)
+func (s *NotificationService) GetFilteredNotifications(ctx context.Context, filters map[string]string) ([]entities.Notification, error) {
+	return s.repo.GetFilteredNotifications(ctx, filters)
 }
 
 // Suscribir al evento
-func (s *NotificationService) ListenOrderCreated() {
+func (s *NotificationService) ListenOrderCreated(ctx context.Context, ) {
 	err := s.eventBusService.Subscribe("order.created", func(data interface{}) {
 		fmt.Println("Evento recibido en NotificationService")
 		eventData, ok := data.(map[string]interface{})
@@ -62,7 +64,7 @@ func (s *NotificationService) ListenOrderCreated() {
 		}
 
 		notification := entities.NewNotification(content, seen, userID)
-		if err := s.repo.CreateNotification(notification); err != nil {
+		if err := s.repo.CreateNotification(ctx, notification); err != nil {
 			fmt.Println("Error al crear la notificacion") // habra un mecanismo de reintento
 			return
 		}

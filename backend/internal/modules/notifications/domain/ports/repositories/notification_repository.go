@@ -1,17 +1,19 @@
 package repositories
 
-import "github.com/javierjpv/edenBooks/internal/modules/notifications/domain/entities"
+import (
+	"context"
 
-type NotificationRepository interface{
-	
-	CreateNotification(notification *entities.Notification)error
+	"github.com/javierjpv/edenBooks/internal/modules/notifications/domain/entities"
+)
 
-	UpdateNotification(notification *entities.Notification)error
+type NotificationRepository interface {
+	CreateNotification(ctx context.Context, notification *entities.Notification) error
 
-	DeleteNotification(id uint)error
+	UpdateNotification(ctx context.Context, notification *entities.Notification) error
 
-	GetNotificationByID(id uint)(*entities.Notification,error)
-	
-	GetFilteredNotifications(filters map[string]string) ([]entities.Notification, error)
+	DeleteNotification(ctx context.Context, id uint) error
 
+	GetNotificationByID(ctx context.Context, id uint) (*entities.Notification, error)
+
+	GetFilteredNotifications(ctx context.Context, filters map[string]string) ([]entities.Notification, error)
 }

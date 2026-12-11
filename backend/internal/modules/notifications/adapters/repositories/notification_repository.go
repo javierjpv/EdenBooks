@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"context"
 	"strconv"
 
 	"github.com/javierjpv/edenBooks/internal/modules/notifications/domain/entities"
@@ -15,15 +16,15 @@ func NewNotificationRepository(db *gorm.DB) *NotificationRepository {
 	return &NotificationRepository{db: db}
 }
 
-func (r *NotificationRepository) CreateNotification(notification *entities.Notification) error {
-	if err := r.db.Create(notification).Error; err != nil {
+func (r *NotificationRepository) CreateNotification(ctx context.Context, notification *entities.Notification) error {
+	if err := r.db.WithContext(ctx).Create(notification).Error; err != nil {
 		return err
 	}
 	return nil
 
 }
-func (r *NotificationRepository) UpdateNotification(n *entities.Notification) error {
-    result := r.db.Model(&entities.Notification{}).Where("id = ?", n.ID).Updates(n)
+func (r *NotificationRepository) UpdateNotification(ctx context.Context, n *entities.Notification) error {
+    result := r.db.WithContext(ctx).Model(&entities.Notification{}).Where("id = ?", n.ID).Updates(n)
     if result.Error != nil {
         return result.Error
     }
@@ -33,8 +34,8 @@ func (r *NotificationRepository) UpdateNotification(n *entities.Notification) er
     return nil
 }
 
-func (r *NotificationRepository) DeleteNotification(id uint) error {
-    result := r.db.Delete(&entities.Notification{}, id)
+func (r *NotificationRepository) DeleteNotification(ctx context.Context, id uint) error {
+    result := r.db.WithContext(ctx).Delete(&entities.Notification{}, id)
     if result.Error != nil {
         return result.Error
     }
@@ -43,18 +44,18 @@ func (r *NotificationRepository) DeleteNotification(id uint) error {
     }
     return nil
 }
-func (r *NotificationRepository) GetNotificationByID(id uint) (*entities.Notification, error) {
+func (r *NotificationRepository) GetNotificationByID(ctx context.Context, id uint) (*entities.Notification, error) {
 	var notification entities.Notification
-	err := r.db.First(&notification, id).Error
+	err := r.db.WithContext(ctx).First(&notification, id).Error
 	if err != nil {
 		return nil, err
 	}
 	return &notification, nil
 }
 
-func (r *NotificationRepository) GetFilteredNotifications(filters map[string]string) ([]entities.Notification, error) {
+func (r *NotificationRepository) GetFilteredNotifications(ctx context.Context, filters map[string]string) ([]entities.Notification, error) {
 	var notifications []entities.Notification
-	query := r.db
+	query := r.db.WithContext(ctx)
 
 	// Aplicar filtros dinámicos
 	for key, value := range filters {
