@@ -1,9 +1,11 @@
 package repositories
 
 import (
+	"context"
+	"strconv"
+
 	"github.com/javierjpv/edenBooks/internal/modules/transactions/domain/entities"
 	"gorm.io/gorm"
-	"strconv"
 )
 
 type TransactionRepository struct {
@@ -14,15 +16,15 @@ func NewTransactionRepository(db *gorm.DB) *TransactionRepository {
 	return &TransactionRepository{db: db}
 }
 
-func (r *TransactionRepository) CreateTransaction(transaction *entities.Transaction) (*entities.Transaction, error) {
-	if err := r.db.Create(transaction).Error; err != nil {
+func (r *TransactionRepository) CreateTransaction(ctx context.Context, transaction *entities.Transaction) (*entities.Transaction, error) {
+	if err := r.db.WithContext(ctx).Create(transaction).Error; err != nil {
 		return nil, err
 	}
 	return transaction, nil
 
 }
-func (r *TransactionRepository) UpdateTransaction(t *entities.Transaction) error {
-	result := r.db.Model(&entities.Transaction{}).Where("id = ?", t.ID).Updates(t)
+func (r *TransactionRepository) UpdateTransaction(ctx context.Context, t *entities.Transaction) error {
+	result := r.db.WithContext(ctx).Model(&entities.Transaction{}).Where("id = ?", t.ID).Updates(t)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -32,8 +34,8 @@ func (r *TransactionRepository) UpdateTransaction(t *entities.Transaction) error
 	return nil
 }
 
-func (r *TransactionRepository) DeleteTransaction(id uint) error {
-	result := r.db.Delete(&entities.Transaction{}, id)
+func (r *TransactionRepository) DeleteTransaction(ctx context.Context, id uint) error {
+	result := r.db.WithContext(ctx).Delete(&entities.Transaction{}, id)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -43,17 +45,17 @@ func (r *TransactionRepository) DeleteTransaction(id uint) error {
 	return nil
 }
 
-func (r *TransactionRepository) GetTransactionByID(id uint) (*entities.Transaction, error) {
+func (r *TransactionRepository) GetTransactionByID(ctx context.Context, id uint) (*entities.Transaction, error) {
 	var transaction entities.Transaction
-	err := r.db.First(&transaction, id).Error
+	err := r.db.WithContext(ctx).First(&transaction, id).Error
 	if err != nil {
 		return nil, err
 	}
 	return &transaction, nil
 }
-func (r *TransactionRepository) GetFilteredTransactions(filters map[string]string) ([]entities.Transaction, error) {
+func (r *TransactionRepository) GetFilteredTransactions(ctx context.Context, filters map[string]string) ([]entities.Transaction, error) {
 	var transactions []entities.Transaction
-	query := r.db
+	query := r.db.WithContext(ctx)
 
 	// Aplicar filtros dinámicos
 	for key, value := range filters {

@@ -1,6 +1,7 @@
 package usecases
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/javierjpv/edenBooks/internal/modules/transactions/application/dto"
@@ -21,18 +22,18 @@ func NewTransactionUseCase(service services.TransactionService) *TransactionUseC
 	return &TransactionUseCase{service: service}
 }
 
-func (u *TransactionUseCase) CreateTransaction(t dto.TransactionRequest) (*entities.Transaction, error) {
+func (u *TransactionUseCase) CreateTransaction(ctx context.Context, t dto.TransactionRequest) (*entities.Transaction, error) {
 	if t.PaymentMethod == "" {
 		return nil, ErrMissingFields
 	}
 	if t.Total < 0 {
 		return nil, fmt.Errorf("total can not be < 0")
 	}
-	transactionEntity:=entities.NewTransaction(t.PaymentMethod,t.Total)
-	return u.service.CreateTransaction(transactionEntity)
+	transactionEntity := entities.NewTransaction(t.PaymentMethod, t.Total)
+	return u.service.CreateTransaction(ctx, transactionEntity)
 }
 
-func (u *TransactionUseCase) UpdateTransaction(id uint, t dto.TransactionRequest) error {
+func (u *TransactionUseCase) UpdateTransaction(ctx context.Context, id uint, t dto.TransactionRequest) error {
 	if t.PaymentMethod == "" {
 		return ErrMissingFields
 	}
@@ -42,26 +43,26 @@ func (u *TransactionUseCase) UpdateTransaction(id uint, t dto.TransactionRequest
 	if id == 0 {
 		return ErrInvalid
 	}
-	transactionEntity:=entities.NewTransaction(t.PaymentMethod,t.Total)
-	transactionEntity.ID=id
-	return u.service.UpdateTransaction(transactionEntity)
+	transactionEntity := entities.NewTransaction(t.PaymentMethod, t.Total)
+	transactionEntity.ID = id
+	return u.service.UpdateTransaction(ctx, transactionEntity)
 }
 
-func (u *TransactionUseCase) DeleteTransaction(id uint) error {
+func (u *TransactionUseCase) DeleteTransaction(ctx context.Context, id uint) error {
 	if id == 0 {
 		return ErrInvalid
 	}
-	return u.service.DeleteTransaction(id)
+	return u.service.DeleteTransaction(ctx, id)
 }
 
-func (u *TransactionUseCase) GetTransactionByID(id uint) (*entities.Transaction, error) {
+func (u *TransactionUseCase) GetTransactionByID(ctx context.Context, id uint) (*entities.Transaction, error) {
 	if id == 0 {
 		return nil, ErrInvalid
 	}
-	return u.service.GetTransactionByID(id)
+	return u.service.GetTransactionByID(ctx, id)
 }
 
-func (u *TransactionUseCase) GetFilteredTransactions(filters map[string]string) ([]entities.Transaction, error) {
+func (u *TransactionUseCase) GetFilteredTransactions(ctx context.Context, filters map[string]string) ([]entities.Transaction, error) {
 	// Validar el orden si está presente
 	if order, exists := filters["order"]; exists {
 		if order != "asc" && order != "desc" {
@@ -77,5 +78,5 @@ func (u *TransactionUseCase) GetFilteredTransactions(filters map[string]string) 
 		}
 	}
 
-	return u.service.GetFilteredTransactions(filters)
+	return u.service.GetFilteredTransactions(ctx, filters)
 }

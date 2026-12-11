@@ -137,6 +137,7 @@ type HandleStripeWebhookRequest struct {
 }
 
 func (h *StripeHandler) HandleStripeWebhook(c echo.Context) error {
+	ctx:=c.Request().Context()
 	// Leer el cuerpo sin procesarlo
 	body, err := io.ReadAll(c.Request().Body)
 	if err != nil {
@@ -218,7 +219,7 @@ func (h *StripeHandler) HandleStripeWebhook(c echo.Context) error {
 		//Publicar evento en el Bus
 		transaction := transactionDTO.NewTransactionRequest("tarjeta", float64(total))
 
-		createdTransaction, err := h.transactionUseCase.CreateTransaction(*transaction)
+		createdTransaction, err := h.transactionUseCase.CreateTransaction(ctx, *transaction)
 		if err != nil {
 			return err
 		}

@@ -1,17 +1,19 @@
 package services
 
 import (
+	"context"
+
 	"github.com/javierjpv/edenBooks/internal/modules/transactions/domain/entities"
 )
 
 type TransactionService interface {
-	CreateTransaction(transaction *entities.Transaction) (*entities.Transaction, error)
+	CreateTransaction(ctx context.Context, transaction *entities.Transaction) (*entities.Transaction, error)
 
-	UpdateTransaction(transaction *entities.Transaction) error
+	UpdateTransaction(ctx context.Context, transaction *entities.Transaction) error
 
-	DeleteTransaction(id uint) error
+	DeleteTransaction(ctx context.Context, id uint) error
 
-	GetTransactionByID(id uint) (*entities.Transaction, error)
+	GetTransactionByID(ctx context.Context, id uint) (*entities.Transaction, error)
 
-	GetFilteredTransactions(filters map[string]string) ([]entities.Transaction, error)
+	GetFilteredTransactions(ctx context.Context, filters map[string]string) ([]entities.Transaction, error)
 }

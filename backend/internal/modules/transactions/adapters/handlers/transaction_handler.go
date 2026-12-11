@@ -18,19 +18,21 @@ func NewTransactionHandler(useCase usecases.TransactionUseCase) *TransactionHand
 }
 
 func (h *TransactionHandler) CreateTransaction(c echo.Context) error {
+	ctx:=c.Request().Context()
 	var transaction dto.TransactionRequest
 
 	if err := c.Bind(&transaction); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "error al recoger los datos"})
 	}
 
-	if _, err := h.useCase.CreateTransaction(transaction); err != nil {
+	if _, err := h.useCase.CreateTransaction(ctx, transaction); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al crear la transaccion"})
 	}
 	return c.JSON(http.StatusCreated, map[string]string{"message": "transaccion creada correctamente"})
 }
 
 func (h *TransactionHandler) UpdateTransaction(c echo.Context) error {
+	ctx:=c.Request().Context()
 	var transaction dto.TransactionRequest
 	transactionID := c.Param("id")
 	id, err := strconv.Atoi(transactionID)
@@ -41,7 +43,7 @@ func (h *TransactionHandler) UpdateTransaction(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "error al recoger los datos"})
 	}
 
-	if err := h.useCase.UpdateTransaction(uint(id), transaction); err != nil {
+	if err := h.useCase.UpdateTransaction(ctx, uint(id), transaction); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al actualizar la transaccion"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"message": "transaccion actualizada correctamente"})
@@ -50,13 +52,14 @@ func (h *TransactionHandler) UpdateTransaction(c echo.Context) error {
 }
 
 func (h *TransactionHandler) DeleteTransaction(c echo.Context) error {
+	ctx:=c.Request().Context()
 	transactionID := c.Param("id")
 	id, err := strconv.Atoi(transactionID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
 
-	if err := h.useCase.DeleteTransaction(uint(id)); err != nil {
+	if err := h.useCase.DeleteTransaction(ctx, uint(id)); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al borrar la transaccion"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"message": "transaccion borrada correctamente"})
@@ -64,12 +67,13 @@ func (h *TransactionHandler) DeleteTransaction(c echo.Context) error {
 }
 
 func (h *TransactionHandler) GetTransactionByID(c echo.Context) error {
+	ctx:=c.Request().Context()
 	transactionID := c.Param("id")
 	id, err := strconv.Atoi(transactionID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
-	transaction, err := h.useCase.GetTransactionByID(uint(id))
+	transaction, err := h.useCase.GetTransactionByID(ctx, uint(id))
 	if err != nil {
 		return c.JSON(http.StatusNotFound, map[string]string{"error": "Error al obtener la transaccion"})
 	}
@@ -77,6 +81,7 @@ func (h *TransactionHandler) GetTransactionByID(c echo.Context) error {
 }
 
 func (h *TransactionHandler) GetFilteredTransactions(c echo.Context) error {
+	ctx:=c.Request().Context()
 	// Extraer todos los filtros dinámicos de la URL
 	filters := make(map[string]string)
 	for key, values := range c.QueryParams() {
@@ -85,7 +90,7 @@ func (h *TransactionHandler) GetFilteredTransactions(c echo.Context) error {
 		}
 	}
 
-	transactions, err := h.useCase.GetFilteredTransactions(filters)
+	transactions, err := h.useCase.GetFilteredTransactions(ctx, filters)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}

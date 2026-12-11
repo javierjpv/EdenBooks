@@ -1,15 +1,19 @@
 package repositories
 
-import "github.com/javierjpv/edenBooks/internal/modules/transactions/domain/entities"
+import (
+	"context"
 
-type TransactionRepository interface{
-	CreateTransaction(t *entities.Transaction)(*entities.Transaction,error)
+	"github.com/javierjpv/edenBooks/internal/modules/transactions/domain/entities"
+)
 
-	UpdateTransaction(t *entities.Transaction)error
+type TransactionRepository interface {
+	CreateTransaction(ctx context.Context, t *entities.Transaction) (*entities.Transaction, error)
 
-	DeleteTransaction(id uint)error
+	UpdateTransaction(ctx context.Context, t *entities.Transaction) error
 
-	GetTransactionByID(id uint)(*entities.Transaction,error)
-	
-	GetFilteredTransactions(filters map[string]string) ([]entities.Transaction, error) 
+	DeleteTransaction(ctx context.Context, id uint) error
+
+	GetTransactionByID(ctx context.Context, id uint) (*entities.Transaction, error)
+
+	GetFilteredTransactions(ctx context.Context, filters map[string]string) ([]entities.Transaction, error)
 }
