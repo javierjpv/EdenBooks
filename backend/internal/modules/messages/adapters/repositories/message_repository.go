@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"context"
 	"strconv"
 
 	"github.com/javierjpv/edenBooks/internal/modules/messages/domain/entities"
@@ -15,15 +16,15 @@ func NewMessageRepository(db *gorm.DB) *MessageRepository {
 	return &MessageRepository{db: db}
 }
 
-func (r *MessageRepository) CreateMessage(message *entities.Message) (*entities.Message, error) {
-	if err := r.db.Create(message).Error; err != nil {
+func (r *MessageRepository) CreateMessage(ctx context.Context, message *entities.Message) (*entities.Message, error) {
+	if err := r.db.WithContext(ctx).Create(message).Error; err != nil {
 		return nil, err
 	}
 	return message, nil
 
 }
-func (r *MessageRepository) UpdateMessage(message *entities.Message) error {
-	result := r.db.Model(&entities.Message{}).Where("id = ?", message.ID).Updates(message)
+func (r *MessageRepository) UpdateMessage(ctx context.Context, message *entities.Message) error {
+	result := r.db.WithContext(ctx).Model(&entities.Message{}).Where("id = ?", message.ID).Updates(message)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -33,8 +34,8 @@ func (r *MessageRepository) UpdateMessage(message *entities.Message) error {
 	return nil
 }
 
-func (r *MessageRepository) DeleteMessage(id uint) error {
-	result := r.db.Delete(&entities.Message{}, id)
+func (r *MessageRepository) DeleteMessage(ctx context.Context, id uint) error {
+	result := r.db.WithContext(ctx).Delete(&entities.Message{}, id)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -43,17 +44,17 @@ func (r *MessageRepository) DeleteMessage(id uint) error {
 	}
 	return nil
 }
-func (r *MessageRepository) GetMessageByID(id uint) (*entities.Message, error) {
+func (r *MessageRepository) GetMessageByID(ctx context.Context, id uint) (*entities.Message, error) {
 	var message entities.Message
-	err := r.db.First(&message, id).Error
+	err := r.db.WithContext(ctx).First(&message, id).Error
 	if err != nil {
 		return nil, err
 	}
 	return &message, nil
 }
-func (r *MessageRepository) GetFilteredMessages(filters map[string]string) ([]entities.Message, error) {
+func (r *MessageRepository) GetFilteredMessages(ctx context.Context, filters map[string]string) ([]entities.Message, error) {
 	var messages []entities.Message
-	query := r.db
+	query := r.db.WithContext(ctx)
 
 	// Aplicar filtros dinámicos
 	for key, value := range filters {

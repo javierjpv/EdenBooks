@@ -18,19 +18,21 @@ func NewMessageHandler(useCase usecases.MessageUseCase) *MessageHandler {
 }
 
 func (h *MessageHandler) CreateMessage(c echo.Context) error {
+	ctx := c.Request().Context()
 	var message dto.MessageRequest
 
 	if err := c.Bind(&message); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "error al recoger los datos"})
 	}
 
-	if _, err := h.useCase.CreateMessage(message); err != nil {
+	if _, err := h.useCase.CreateMessage(ctx, message); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al crear la transaccion"})
 	}
 	return c.JSON(http.StatusCreated, map[string]string{"message": "transaccion creada correctamente"})
 }
 
 func (h *MessageHandler) UpdateMessage(c echo.Context) error {
+	ctx := c.Request().Context()
 	var message dto.MessageRequest
 	messageID := c.Param("id")
 	id, err := strconv.Atoi(messageID)
@@ -41,7 +43,7 @@ func (h *MessageHandler) UpdateMessage(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "error al recoger los datos"})
 	}
 
-	if err := h.useCase.UpdateMessage(uint(id), message); err != nil {
+	if err := h.useCase.UpdateMessage(ctx, uint(id), message); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al actualizar la transaccion"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"message": "transaccion actualizada correctamente"})
@@ -50,13 +52,14 @@ func (h *MessageHandler) UpdateMessage(c echo.Context) error {
 }
 
 func (h *MessageHandler) DeleteMessage(c echo.Context) error {
+	ctx := c.Request().Context()
 	messageID := c.Param("id")
 	id, err := strconv.Atoi(messageID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
 
-	if err := h.useCase.DeleteMessage(uint(id)); err != nil {
+	if err := h.useCase.DeleteMessage(ctx, uint(id)); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Error al borrar la transaccion"})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"message": "transaccion borrada correctamente"})
@@ -64,12 +67,13 @@ func (h *MessageHandler) DeleteMessage(c echo.Context) error {
 }
 
 func (h *MessageHandler) GetMessageByID(c echo.Context) error {
+	ctx := c.Request().Context()
 	messageID := c.Param("id")
 	id, err := strconv.Atoi(messageID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "ID inválido"})
 	}
-	message, err := h.useCase.GetMessageByID(uint(id))
+	message, err := h.useCase.GetMessageByID(ctx, uint(id))
 	if err != nil {
 		return c.JSON(http.StatusNotFound, map[string]string{"error": "Error al obtener la transaccion"})
 	}
@@ -77,6 +81,7 @@ func (h *MessageHandler) GetMessageByID(c echo.Context) error {
 }
 
 func (h *MessageHandler) GetFilteredMessages(c echo.Context) error {
+	ctx := c.Request().Context()
 	// Extraer todos los filtros dinámicos de la URL
 	filters := make(map[string]string)
 	for key, values := range c.QueryParams() {
@@ -85,7 +90,7 @@ func (h *MessageHandler) GetFilteredMessages(c echo.Context) error {
 		}
 	}
 
-	messages, err := h.useCase.GetFilteredMessages(filters)
+	messages, err := h.useCase.GetFilteredMessages(ctx, filters)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}

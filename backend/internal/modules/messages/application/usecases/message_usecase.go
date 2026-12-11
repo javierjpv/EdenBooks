@@ -1,6 +1,7 @@
 package usecases
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/javierjpv/edenBooks/internal/modules/messages/application/dto"
@@ -21,7 +22,7 @@ func NewMessageUseCase(service services.MessageService) *MessageUseCase {
 	return &MessageUseCase{service: service}
 }
 
-func (u *MessageUseCase) CreateMessage(m dto.MessageRequest) (*entities.Message, error) {
+func (u *MessageUseCase) CreateMessage(ctx context.Context, m dto.MessageRequest) (*entities.Message, error) {
 	if m.Content == "" || m.Status == "" {
 		return nil, ErrMissingFields
 	}
@@ -29,10 +30,10 @@ func (u *MessageUseCase) CreateMessage(m dto.MessageRequest) (*entities.Message,
 		return nil, ErrInvalid
 	}
 	mesaggeEntity := entities.NewMessage(m.Content, m.Seen, m.Status, m.ChatID, m.SenderID, m.ReceiverID)
-	return u.service.CreateMessage(mesaggeEntity)
+	return u.service.CreateMessage(ctx,mesaggeEntity)
 }
 
-func (u *MessageUseCase) UpdateMessage(id uint, m dto.MessageRequest) error {
+func (u *MessageUseCase) UpdateMessage(ctx context.Context, id uint, m dto.MessageRequest) error {
 	if m.Content == "" || m.Status == "" {
 		return ErrMissingFields
 	}
@@ -40,28 +41,28 @@ func (u *MessageUseCase) UpdateMessage(id uint, m dto.MessageRequest) error {
 		return ErrInvalid
 	}
 	mesaggeEntity := entities.NewMessage(m.Content, m.Seen, m.Status, m.ChatID, m.SenderID, m.ReceiverID)
-	return u.service.UpdateMessage(mesaggeEntity)
+	return u.service.UpdateMessage(ctx,mesaggeEntity)
 }
 
-func (u *MessageUseCase) DeleteMessage(id uint) error {
+func (u *MessageUseCase) DeleteMessage(ctx context.Context, id uint) error {
 	if id == 0 {
 		return ErrInvalid
 	}
-	return u.service.DeleteMessage(id)
+	return u.service.DeleteMessage(ctx,id)
 }
 
-func (u *MessageUseCase) GetMessageByID(id uint) (*dto.MessageResponse, error) {
+func (u *MessageUseCase) GetMessageByID(ctx context.Context, id uint) (*dto.MessageResponse, error) {
 	if id == 0 {
 		return nil, ErrInvalid
 	}
-	message, err := u.service.GetMessageByID(id)
+	message, err := u.service.GetMessageByID(ctx,id)
 	if err != nil {
 		return nil, err
 	}
 	messageResponse := dto.NewMessageResponse(message.ID, message.CreatedAt, message.UpdatedAt, message.Content, message.Seen, message.Status, message.ChatID, message.SenderID, message.ReceiverID)
 	return messageResponse, nil
 }
-func (u *MessageUseCase) GetFilteredMessages(filters map[string]string) ([]dto.MessageResponse, error) {
+func (u *MessageUseCase) GetFilteredMessages(ctx context.Context, filters map[string]string) ([]dto.MessageResponse, error) {
 	// Validar el orden si está presente
 	if order, exists := filters["order"]; exists {
 		if order != "asc" && order != "desc" {
@@ -77,7 +78,7 @@ func (u *MessageUseCase) GetFilteredMessages(filters map[string]string) ([]dto.M
 		}
 	}
 
-	messagees, err := u.service.GetFilteredMessages(filters)
+	messagees, err := u.service.GetFilteredMessages(ctx,filters)
 	if err != nil {
 		return nil, err
 	}
