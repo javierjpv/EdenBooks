@@ -38,7 +38,7 @@ func (s *OrderService) AddOrderIDToProducts(ctx context.Context, orderID uint, p
 	}
 
 	for _, id := range productsIDs {
-		p, err := s.productService.GetProductByID(id)
+		p, err := s.productService.GetProductByID(ctx, id)
 		if err != nil {
 			return fmt.Errorf("product %d does not exist: %w", id, err)
 		}
@@ -48,7 +48,7 @@ func (s *OrderService) AddOrderIDToProducts(ctx context.Context, orderID uint, p
 
 		p.OrderID = &orderID
 		p.Sold = true
-		if err := s.productService.UpdateProduct(p); err != nil {
+		if err := s.productService.UpdateProduct(ctx, p); err != nil {
 			return fmt.Errorf("product %d orderID cannot be updated: %w", id, err)
 		}
 	}
@@ -64,7 +64,7 @@ func (s *OrderService) AddOrderIDToProducts(ctx context.Context, orderID uint, p
 	return nil
 }
 func (s *OrderService) CheckOrder(ctx context.Context, order *entities.Order, productsIDs []uint) error {
-	if _, err := s.userService.GetUserByID(order.UserID); err != nil {
+	if _, err := s.userService.GetUserByID(ctx, order.UserID); err != nil {
 		log.Printf("Error al verificar usuario %d: %v", order.UserID, err)
 		return err
 	}
@@ -80,7 +80,7 @@ func (s *OrderService) CheckOrder(ctx context.Context, order *entities.Order, pr
 	}
 
 	for _, productID := range productsIDs {
-		product, err := s.productService.GetProductByID(productID)
+		product, err := s.productService.GetProductByID(ctx, productID)
 		if err != nil {
 			log.Printf("Error al verificar producto %d: %v", productID, err)
 			return err
@@ -123,7 +123,7 @@ func (s *OrderService) GetFilteredOrders(ctx context.Context, filters map[string
 }
 
 // Suscribir al evento
-func (s *OrderService) ListenPaymentCreated(ctx context.Context, ) {
+func (s *OrderService) ListenPaymentCreated(ctx context.Context) {
 	err := s.eventBusService.Subscribe("payment.created", func(data interface{}) {
 		fmt.Println("Evento recibido en OrderService:", data)
 
