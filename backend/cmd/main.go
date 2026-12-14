@@ -1,9 +1,12 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
 
 	// Importaciones locales con alias para evitar conflictos
 	addressHandler "github.com/javierjpv/edenBooks/internal/modules/addresses/adapters/handlers"
@@ -99,6 +102,8 @@ import (
 )
 
 func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 	err := godotenv.Load("../.env")
 	if err != nil {
 		log.Println("No se pudo cargar el archivo .env, asegurarse de que STRIPE_SECRET_KEY esté configurado")
@@ -141,104 +146,96 @@ func main() {
 	}
 	eventBus := eventBusService.NewGoEventBus()
 
-	addressRepository:=addressRepository.NewAddressRepository(db)
-	addressService:=addressService.NewAddressService(addressRepository)
-	addressUseCase:=addressUseCase.NewAddressUseCase(addressService)
-	addressHandler:=addressHandler.NewAddressHandler(*addressUseCase)
+	addressRepository := addressRepository.NewAddressRepository(db)
+	addressService := addressService.NewAddressService(addressRepository)
+	addressUseCase := addressUseCase.NewAddressUseCase(addressService)
+	addressHandler := addressHandler.NewAddressHandler(*addressUseCase)
 
-	messageRepository:=messageRepository.NewMessageRepository(db)
-	messageService:=messageService.NewMessageService(messageRepository)
-	MessageUseCase:=messageUseCase.NewMessageUseCase(messageService)
-	messageHandler:=messageHandler.NewMessageHandler(*MessageUseCase)
-    
-	chatRepository:=chatRepository.NewChatRepository(db)
-	chatService:=chatService.NewChatService(chatRepository)
-	chatUseCase:=chatUseCase.NewChatUseCase(chatService)
-	chatHandler:=chatHandler.NewChatHandler(*chatUseCase)
+	messageRepository := messageRepository.NewMessageRepository(db)
+	messageService := messageService.NewMessageService(messageRepository)
+	MessageUseCase := messageUseCase.NewMessageUseCase(messageService)
+	messageHandler := messageHandler.NewMessageHandler(*MessageUseCase)
 
+	chatRepository := chatRepository.NewChatRepository(db)
+	chatService := chatService.NewChatService(chatRepository)
+	chatUseCase := chatUseCase.NewChatUseCase(chatService)
+	chatHandler := chatHandler.NewChatHandler(*chatUseCase)
 
-	userRepository:=userRepository.NewUserRepository(db)
-	userService:=userService.NewUserService(userRepository)
-	userUseCase:=userUseCase.NewUserUseCase(userService)
-	userHandler:=userHandler.NewUserHandler(*userUseCase)
+	userRepository := userRepository.NewUserRepository(db)
+	userService := userService.NewUserService(userRepository)
+	userUseCase := userUseCase.NewUserUseCase(userService)
+	userHandler := userHandler.NewUserHandler(*userUseCase)
 
+	carrierRepository := carrierRepository.NewCarrierRepository(db)
+	carrierService := carrierService.NewCarrierService(carrierRepository)
+	carrierUseCase := carrierUseCase.NewCarrierUseCase(carrierService)
+	carrierHandler := carrierHandler.NewCarrierHandler(*carrierUseCase)
 
-	carrierRepository:=carrierRepository.NewCarrierRepository(db)
-	carrierService:=carrierService.NewCarrierService(carrierRepository)
-	carrierUseCase:=carrierUseCase.NewCarrierUseCase(carrierService)
-	carrierHandler:=carrierHandler.NewCarrierHandler(*carrierUseCase)
-
-	categoryRepository:=categoryRepository.NewCategoryRepository(db)
-	categoryService:=categoryService.NewCategoryService(categoryRepository)
-	categoryUseCase:=categoryUseCase.NewCategoryUseCase(categoryService)
-	categoryHandler:=categoryHandler.NewCategoryHandler(*categoryUseCase)
-
+	categoryRepository := categoryRepository.NewCategoryRepository(db)
+	categoryService := categoryService.NewCategoryService(categoryRepository)
+	categoryUseCase := categoryUseCase.NewCategoryUseCase(categoryService)
+	categoryHandler := categoryHandler.NewCategoryHandler(*categoryUseCase)
 
 	//Evenbus
-	notificationRepository:=notificationRepository.NewNotificationRepository(db)
-	notificationService:=notificationService.NewNotificationService(notificationRepository,eventBus)
-	notificationService.ListenOrderCreated()
-	notificationUseCase:=notificationUseCase.NewNotificationUseCase(notificationService)
-	notificationHandler:=notificationHandler.NewNotificationHandler(*notificationUseCase)
+	notificationRepository := notificationRepository.NewNotificationRepository(db)
+	notificationService := notificationService.NewNotificationService(notificationRepository, eventBus)
+	notificationService.ListenOrderCreated(ctx)
+	notificationUseCase := notificationUseCase.NewNotificationUseCase(notificationService)
+	notificationHandler := notificationHandler.NewNotificationHandler(*notificationUseCase)
 
-	productRepository:=productRepository.NewProductRepository(db)
-	productService:=productService.NewProductService(productRepository,eventBus)
-	productUseCase:=productUseCase.NewProductUseCase(productService)
-	productHandler:=productHandler.NewProductHandler(productUseCase)
+	productRepository := productRepository.NewProductRepository(db)
+	productService := productService.NewProductService(productRepository, eventBus)
+	productUseCase := productUseCase.NewProductUseCase(productService)
+	productHandler := productHandler.NewProductHandler(productUseCase)
 
-	orderRepository:=orderRepository.NewOrderRepository(db)
-	orderService:=orderService.NewOrderService(orderRepository,productService,addressService,carrierService,userService,eventBus)
-	orderService.ListenPaymentCreated()
-	orderUseCase:=orderUseCase.NewOrderUseCase(orderService)
-	orderHandler:=orderHandler.NewOrderHandler(orderUseCase)
+	orderRepository := orderRepository.NewOrderRepository(db)
+	orderService := orderService.NewOrderService(orderRepository, productService, addressService, carrierService, userService, eventBus)
+	orderService.ListenPaymentCreated(ctx)
+	orderUseCase := orderUseCase.NewOrderUseCase(orderService)
+	orderHandler := orderHandler.NewOrderHandler(orderUseCase)
 
-	transactionRepository:=transactionRepository.NewTransactionRepository(db)
-	transactionService:=transactionService.NewTransactionService(transactionRepository)
-	transactionUseCase:=transactionUseCase.NewTransactionUseCase(transactionService)
-	transactionHandler:=transactionHandler.NewTransactionHandler(*transactionUseCase)
-	stripeHandler:=stripeHandler.NewStripeHandler(eventBus,orderUseCase,transactionUseCase,addressUseCase)
+	transactionRepository := transactionRepository.NewTransactionRepository(db)
+	transactionService := transactionService.NewTransactionService(transactionRepository)
+	transactionUseCase := transactionUseCase.NewTransactionUseCase(transactionService)
+	transactionHandler := transactionHandler.NewTransactionHandler(*transactionUseCase)
+	stripeHandler := stripeHandler.NewStripeHandler(eventBus, orderUseCase, transactionUseCase, addressUseCase)
 
-    //Evenbus
+	//Evenbus
 
-
-
-	reviewRepository:=reviewRepository.NewReviewRepository(db)
-	reviewService:=reviewService.NewReviewService(reviewRepository)
-	reviewUseCase:=reviewUseCase.NewReviewUseCase(reviewService)
-	reviewHandler:=reviewHandler.NewReviewHandler(*reviewUseCase)
+	reviewRepository := reviewRepository.NewReviewRepository(db)
+	reviewService := reviewService.NewReviewService(reviewRepository)
+	reviewUseCase := reviewUseCase.NewReviewUseCase(reviewService)
+	reviewHandler := reviewHandler.NewReviewHandler(*reviewUseCase)
 
 	e := echo.New()
 	e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
-		AllowOrigins:     []string{"http://localhost:5173"},
+		AllowOrigins: []string{"http://localhost:5173"},
 		AllowMethods: []string{http.MethodGet, http.MethodPut, http.MethodPost, http.MethodDelete},
-		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization"},
+		AllowHeaders: []string{"Origin", "Content-Type", "Accept", "Authorization"},
 	}))
 
-   
-	addressRoute.RegisterAddressRoutes(e,addressHandler)
+	addressRoute.RegisterAddressRoutes(e, addressHandler)
 
-    messageRoute.RegisterMessageRoutes(e,messageHandler)
+	messageRoute.RegisterMessageRoutes(e, messageHandler)
 
-	chatRoute.RegisterChatRoutes(e,chatHandler)
-	userRoute.RegisterUserRoutes(e,userHandler)
-	carrierRoute.RegisterCarrierRoutes(e,carrierHandler)
-	categoryRoute.RegisterCategoryRoutes(e,categoryHandler)
-	productRoute.RegisterProductRoutes(e,productHandler)
-	reviewRoute.RegisterReviewRoutes(e,reviewHandler)
-	orderRoute.RegisterOrderRoutes(e,orderHandler)
-	notificationRoute.RegisterNotificationRoutes(e,notificationHandler)
-	transactionRoute.RegisterTransactionRoutes(e,transactionHandler)
-	stripeRoute.RegisterStripeRoutes(e,stripeHandler)
-
+	chatRoute.RegisterChatRoutes(e, chatHandler)
+	userRoute.RegisterUserRoutes(e, userHandler)
+	carrierRoute.RegisterCarrierRoutes(e, carrierHandler)
+	categoryRoute.RegisterCategoryRoutes(e, categoryHandler)
+	productRoute.RegisterProductRoutes(e, productHandler)
+	reviewRoute.RegisterReviewRoutes(e, reviewHandler)
+	orderRoute.RegisterOrderRoutes(e, orderHandler)
+	notificationRoute.RegisterNotificationRoutes(e, notificationHandler)
+	transactionRoute.RegisterTransactionRoutes(e, transactionHandler)
+	stripeRoute.RegisterStripeRoutes(e, stripeHandler)
 
 	//inicio websocket
-    go func(){
+	go func() {
 		server.Run(MessageUseCase)
 	}()
-	
-	//el servidor de Echo y el servidor de Gorilla websocket 
-	// estaran disponibles y usaran la misma terminal para logs
 
+	//el servidor de Echo y el servidor de Gorilla websocket
+	// estaran disponibles y usaran la misma terminal para logs
 
 	//Inicio Servidor Echo
 	e.Logger.Fatal(e.Start(":6969"))
