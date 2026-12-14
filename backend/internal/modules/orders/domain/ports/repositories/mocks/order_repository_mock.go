@@ -10,6 +10,7 @@
 package mocks
 
 import (
+	context "context"
 	reflect "reflect"
 
 	entities "github.com/javierjpv/edenBooks/internal/modules/orders/domain/entities"
@@ -41,74 +42,74 @@ func (m *MockOrderRepository) EXPECT() *MockOrderRepositoryMockRecorder {
 }
 
 // CreateOrder mocks base method.
-func (m *MockOrderRepository) CreateOrder(order *entities.Order) (uint, error) {
+func (m *MockOrderRepository) CreateOrder(ctx context.Context, order *entities.Order) (uint, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CreateOrder", order)
+	ret := m.ctrl.Call(m, "CreateOrder", ctx, order)
 	ret0, _ := ret[0].(uint)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // CreateOrder indicates an expected call of CreateOrder.
-func (mr *MockOrderRepositoryMockRecorder) CreateOrder(order any) *gomock.Call {
+func (mr *MockOrderRepositoryMockRecorder) CreateOrder(ctx, order any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateOrder", reflect.TypeOf((*MockOrderRepository)(nil).CreateOrder), order)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateOrder", reflect.TypeOf((*MockOrderRepository)(nil).CreateOrder), ctx, order)
 }
 
 // DeleteOrder mocks base method.
-func (m *MockOrderRepository) DeleteOrder(id uint) error {
+func (m *MockOrderRepository) DeleteOrder(ctx context.Context, id uint) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "DeleteOrder", id)
+	ret := m.ctrl.Call(m, "DeleteOrder", ctx, id)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // DeleteOrder indicates an expected call of DeleteOrder.
-func (mr *MockOrderRepositoryMockRecorder) DeleteOrder(id any) *gomock.Call {
+func (mr *MockOrderRepositoryMockRecorder) DeleteOrder(ctx, id any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteOrder", reflect.TypeOf((*MockOrderRepository)(nil).DeleteOrder), id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteOrder", reflect.TypeOf((*MockOrderRepository)(nil).DeleteOrder), ctx, id)
 }
 
 // GetFilteredOrders mocks base method.
-func (m *MockOrderRepository) GetFilteredOrders(filters map[string]string) (*[]entities.Order, error) {
+func (m *MockOrderRepository) GetFilteredOrders(ctx context.Context, filters map[string]string) (*[]entities.Order, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetFilteredOrders", filters)
+	ret := m.ctrl.Call(m, "GetFilteredOrders", ctx, filters)
 	ret0, _ := ret[0].(*[]entities.Order)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetFilteredOrders indicates an expected call of GetFilteredOrders.
-func (mr *MockOrderRepositoryMockRecorder) GetFilteredOrders(filters any) *gomock.Call {
+func (mr *MockOrderRepositoryMockRecorder) GetFilteredOrders(ctx, filters any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFilteredOrders", reflect.TypeOf((*MockOrderRepository)(nil).GetFilteredOrders), filters)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFilteredOrders", reflect.TypeOf((*MockOrderRepository)(nil).GetFilteredOrders), ctx, filters)
 }
 
 // GetOrderByID mocks base method.
-func (m *MockOrderRepository) GetOrderByID(id uint) (*entities.Order, error) {
+func (m *MockOrderRepository) GetOrderByID(ctx context.Context, id uint) (*entities.Order, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetOrderByID", id)
+	ret := m.ctrl.Call(m, "GetOrderByID", ctx, id)
 	ret0, _ := ret[0].(*entities.Order)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetOrderByID indicates an expected call of GetOrderByID.
-func (mr *MockOrderRepositoryMockRecorder) GetOrderByID(id any) *gomock.Call {
+func (mr *MockOrderRepositoryMockRecorder) GetOrderByID(ctx, id any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetOrderByID", reflect.TypeOf((*MockOrderRepository)(nil).GetOrderByID), id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetOrderByID", reflect.TypeOf((*MockOrderRepository)(nil).GetOrderByID), ctx, id)
 }
 
 // UpdateOrder mocks base method.
-func (m *MockOrderRepository) UpdateOrder(order *entities.Order) error {
+func (m *MockOrderRepository) UpdateOrder(ctx context.Context, order *entities.Order) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateOrder", order)
+	ret := m.ctrl.Call(m, "UpdateOrder", ctx, order)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // UpdateOrder indicates an expected call of UpdateOrder.
-func (mr *MockOrderRepositoryMockRecorder) UpdateOrder(order any) *gomock.Call {
+func (mr *MockOrderRepositoryMockRecorder) UpdateOrder(ctx, order any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateOrder", reflect.TypeOf((*MockOrderRepository)(nil).UpdateOrder), order)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateOrder", reflect.TypeOf((*MockOrderRepository)(nil).UpdateOrder), ctx, order)
 }

@@ -1,6 +1,7 @@
 package usecases_test
 
 import (
+	"context"
 	"errors"
 	"reflect"
 	"testing"
@@ -12,19 +13,19 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
-
 func TestProductUseCase_CreateProduct(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
 
 	mockService := serviceMocks.NewMockProductService(ctrl)
 	useCase := usecases.NewProductUseCase(mockService)
+	ctx, _ := context.WithCancel(context.Background())
 
 	tests := []struct {
-		name           string
-		req            dto.ProductRequest
-		expectCall     bool
-		expectedErr    error
+		name        string
+		req         dto.ProductRequest
+		expectCall  bool
+		expectedErr error
 	}{
 		{
 			name: "Success: Datos válidos",
@@ -76,10 +77,10 @@ func TestProductUseCase_CreateProduct(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.expectCall {
-				mockService.EXPECT().CreateProduct(gomock.Any()).Return(nil)
+				mockService.EXPECT().CreateProduct(ctx, gomock.Any()).Return(nil)
 			}
 
-			err := useCase.CreateProduct(tt.req)
+			err := useCase.CreateProduct(ctx, tt.req)
 
 			if (err != nil && tt.expectedErr != nil && err.Error() != tt.expectedErr.Error()) ||
 				(err != nil && tt.expectedErr == nil) ||
@@ -90,18 +91,18 @@ func TestProductUseCase_CreateProduct(t *testing.T) {
 	}
 }
 
-
 func TestProductUseCase_GetFilteredProducts(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
 
 	mockService := serviceMocks.NewMockProductService(ctrl)
 	useCase := usecases.NewProductUseCase(mockService)
+	ctx, _ := context.WithCancel(context.Background())
 
 	tests := []struct {
 		name            string
 		inputFilters    map[string]string
-		expectedFilters map[string]string 
+		expectedFilters map[string]string
 		expectedErr     error
 	}{
 		{
@@ -120,17 +121,17 @@ func TestProductUseCase_GetFilteredProducts(t *testing.T) {
 				"name": "Java", "order": "random_gibberish",
 			},
 			expectedFilters: map[string]string{
-				"name": "Java", "order": "asc", 
+				"name": "Java", "order": "asc",
 			},
 			expectedErr: nil,
 		},
 		{
 			name: "Success: Elimina 'sort_by' no permitido",
 			inputFilters: map[string]string{
-				"name": "Python", "sort_by": "author", 
+				"name": "Python", "sort_by": "author",
 			},
 			expectedFilters: map[string]string{
-				"name": "Python", 
+				"name": "Python",
 			},
 			expectedErr: nil,
 		},
@@ -150,10 +151,10 @@ func TestProductUseCase_GetFilteredProducts(t *testing.T) {
 			}
 
 			mockService.EXPECT().
-				GetFilteredProducts(tt.expectedFilters).
+				GetFilteredProducts(ctx, tt.expectedFilters).
 				Return([]productEntities.Product{}, nil)
 
-			_, err := useCase.GetFilteredProducts(filtersToPass)
+			_, err := useCase.GetFilteredProducts(ctx, filtersToPass)
 
 			if err != nil && tt.expectedErr == nil {
 				t.Errorf("GetFilteredProducts() unexpected error = %v", err)
@@ -166,37 +167,37 @@ func TestProductUseCase_GetFilteredProducts(t *testing.T) {
 	}
 }
 
-
 func TestProductUseCase_GetProductByID(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
 
 	mockService := serviceMocks.NewMockProductService(ctrl)
 	useCase := usecases.NewProductUseCase(mockService)
+	ctx, _ := context.WithCancel(context.Background())
 
 	tests := []struct {
-		name            string
-		id              uint
-		userID          uint
-		mockProduct     *productEntities.Product
-		mockIsFav       bool
-		mockErr         error
-		expectedErr     error
-		expectCall      bool
+		name        string
+		id          uint
+		userID      uint
+		mockProduct *productEntities.Product
+		mockIsFav   bool
+		mockErr     error
+		expectedErr error
+		expectCall  bool
 	}{
 		{
-			name:       "Error: ID es 0",
-			id:         0,
-			userID:     1,
-			expectCall: false,
+			name:        "Error: ID es 0",
+			id:          0,
+			userID:      1,
+			expectCall:  false,
 			expectedErr: usecases.ErrInvalid,
 		},
 		{
-			name:       "Error: Servicio devuelve error",
-			id:         1,
-			userID:     1,
-			mockErr:    errors.New("db connection failed"),
-			expectCall: true,
+			name:        "Error: Servicio devuelve error",
+			id:          1,
+			userID:      1,
+			mockErr:     errors.New("db connection failed"),
+			expectCall:  true,
 			expectedErr: errors.New("db connection failed"),
 		},
 		{
@@ -214,11 +215,11 @@ func TestProductUseCase_GetProductByID(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.expectCall {
 				mockService.EXPECT().
-					GetProductByIDWithFavorite(tt.id, tt.userID).
+					GetProductByIDWithFavorite(ctx, tt.id, tt.userID).
 					Return(tt.mockProduct, tt.mockIsFav, tt.mockErr)
 			}
 
-			resp, err := useCase.GetProductByID(tt.id, tt.userID)
+			resp, err := useCase.GetProductByID(ctx, tt.id, tt.userID)
 
 			if (err != nil && tt.expectedErr != nil && err.Error() != tt.expectedErr.Error()) ||
 				(err != nil && tt.expectedErr == nil) ||
@@ -229,7 +230,7 @@ func TestProductUseCase_GetProductByID(t *testing.T) {
 			if tt.expectedErr == nil && resp == nil {
 				t.Errorf("GetProductByID() expected response, got nil")
 			}
-			
+
 			// Verificación extra del mapeo a DTO
 			if tt.expectedErr == nil && resp.Name != tt.mockProduct.Name {
 				t.Errorf("GetProductByID() DTO name mismatch: got %v, want %v", resp.Name, tt.mockProduct.Name)
@@ -238,13 +239,13 @@ func TestProductUseCase_GetProductByID(t *testing.T) {
 	}
 }
 
-
 func TestProductUseCase_FavoritesOperations(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
 
 	mockService := serviceMocks.NewMockProductService(ctrl)
 	useCase := usecases.NewProductUseCase(mockService)
+	ctx, _ := context.WithCancel(context.Background())
 
 	tests := []struct {
 		name        string
@@ -252,13 +253,13 @@ func TestProductUseCase_FavoritesOperations(t *testing.T) {
 		productID   uint
 		expectCall  bool
 		expectedErr error
-		operation   string 
+		operation   string
 	}{
 
 		{name: "Add: Error UserID 0", userID: 0, productID: 1, operation: "add", expectedErr: usecases.ErrInvalid, expectCall: false},
 		{name: "Add: Error ProductID 0", userID: 1, productID: 0, operation: "add", expectedErr: usecases.ErrInvalid, expectCall: false},
 		{name: "Add: Success", userID: 1, productID: 1, operation: "add", expectedErr: nil, expectCall: true},
-		
+
 		{name: "Remove: Error UserID 0", userID: 0, productID: 1, operation: "remove", expectedErr: usecases.ErrInvalid, expectCall: false},
 		{name: "Remove: Success", userID: 1, productID: 1, operation: "remove", expectedErr: nil, expectCall: true},
 
@@ -271,22 +272,22 @@ func TestProductUseCase_FavoritesOperations(t *testing.T) {
 			if tt.expectCall {
 				switch tt.operation {
 				case "add":
-					mockService.EXPECT().AddToFavorites(tt.userID, tt.productID).Return(nil)
+					mockService.EXPECT().AddToFavorites(ctx, tt.userID, tt.productID).Return(nil)
 				case "remove":
-					mockService.EXPECT().RemoveFromFavorites(tt.userID, tt.productID).Return(nil)
+					mockService.EXPECT().RemoveFromFavorites(ctx, tt.userID, tt.productID).Return(nil)
 				case "get":
-					mockService.EXPECT().GetFavorites(tt.userID).Return([]productEntities.Product{}, nil)
+					mockService.EXPECT().GetFavorites(ctx, tt.userID).Return([]productEntities.Product{}, nil)
 				}
 			}
 
 			var err error
 			switch tt.operation {
 			case "add":
-				err = useCase.AddToFavorites(tt.userID, tt.productID)
+				err = useCase.AddToFavorites(ctx, tt.userID, tt.productID)
 			case "remove":
-				err = useCase.RemoveFromFavorites(tt.userID, tt.productID)
+				err = useCase.RemoveFromFavorites(ctx, tt.userID, tt.productID)
 			case "get":
-				_, err = useCase.GetFavorites(tt.userID)
+				_, err = useCase.GetFavorites(ctx, tt.userID)
 			}
 
 			if (err != nil && tt.expectedErr != nil && err.Error() != tt.expectedErr.Error()) ||

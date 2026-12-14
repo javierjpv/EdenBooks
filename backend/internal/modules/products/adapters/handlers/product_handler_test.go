@@ -1,16 +1,18 @@
 package handlers_test
 
 import (
+	"context"
 	"errors"
+	"net/http"
+	"strings"
+	"testing"
+
 	"github.com/javierjpv/edenBooks/internal/modules/products/adapters/handlers"
 	"github.com/javierjpv/edenBooks/internal/modules/products/application/dto"
 	"github.com/javierjpv/edenBooks/internal/modules/products/domain/entities"
 	usecaseMocks "github.com/javierjpv/edenBooks/internal/modules/products/domain/ports/usecases/mocks"
 	"github.com/javierjpv/edenBooks/internal/shared/echotest"
 	"go.uber.org/mock/gomock"
-	"net/http"
-	"strings"
-	"testing"
 )
 
 func TestProductHandler_CreateProduct(t *testing.T) {
@@ -19,6 +21,7 @@ func TestProductHandler_CreateProduct(t *testing.T) {
 
 	mockUseCase := usecaseMocks.NewMockProductUseCase(ctrl)
 	handler := handlers.NewProductHandler(mockUseCase)
+    ctx:=context.Background()
 
 	tests := []struct {
 		name               string
@@ -30,7 +33,7 @@ func TestProductHandler_CreateProduct(t *testing.T) {
 		{
 			name:               "Success: 201 Created",
 			reqBody:            dto.ProductRequest{Name: "Libro Go", Description: "Desc", Price: 30, CategoryID: 1, UserID: 1, ImageURL: "url"},
-			setupMock:          func() { mockUseCase.EXPECT().CreateProduct(gomock.Any()).Return(nil) },
+			setupMock:          func() { mockUseCase.EXPECT().CreateProduct(ctx, gomock.Any()).Return(nil) },
 			expectedStatusCode: http.StatusCreated,
 			expectedBody:       "producto creado correctamente",
 		},
@@ -44,7 +47,7 @@ func TestProductHandler_CreateProduct(t *testing.T) {
 		{
 			name:               "Error: 500 Internal Server Error",
 			reqBody:            dto.ProductRequest{Name: "Libro Go", Description: "Desc", Price: 30, CategoryID: 1, UserID: 1, ImageURL: "url"},
-			setupMock:          func() { mockUseCase.EXPECT().CreateProduct(gomock.Any()).Return(errors.New("db error")) },
+			setupMock:          func() { mockUseCase.EXPECT().CreateProduct(ctx, gomock.Any()).Return(errors.New("db error")) },
 			expectedStatusCode: http.StatusInternalServerError,
 			expectedBody:       "Error al crear el producto",
 		},
@@ -81,6 +84,7 @@ func TestProductHandler_UpdateProduct(t *testing.T) {
 	defer ctrl.Finish()
 	mockUseCase := usecaseMocks.NewMockProductUseCase(ctrl)
 	handler := handlers.NewProductHandler(mockUseCase)
+    ctx:=context.Background()
 
 	tests := []struct {
 		name               string
@@ -102,7 +106,7 @@ func TestProductHandler_UpdateProduct(t *testing.T) {
 			name:               "Success: 200 OK",
 			params:             map[string]string{"id": "1"},
 			reqBody:            dto.ProductRequest{Name: "Libro Actualizado", Price: 50, CategoryID: 1, UserID: 1, ImageURL: "url"},
-			setupMock:          func() { mockUseCase.EXPECT().UpdateProduct(uint(1), gomock.Any()).Return(nil) },
+			setupMock:          func() { mockUseCase.EXPECT().UpdateProduct(ctx, uint(1), gomock.Any()).Return(nil) },
 			expectedStatusCode: http.StatusOK,
 			expectedBody:       "producto actualizado correctamente",
 		},
@@ -131,7 +135,8 @@ func TestProductHandler_DeleteProduct(t *testing.T) {
 	defer ctrl.Finish()
 	mockUseCase := usecaseMocks.NewMockProductUseCase(ctrl)
 	handler := handlers.NewProductHandler(mockUseCase)
-
+    ctx:=context.Background()
+	
 	tests := []struct {
 		name               string
 		params             map[string]string
@@ -149,7 +154,7 @@ func TestProductHandler_DeleteProduct(t *testing.T) {
 		{
 			name:               "Success: 200 OK",
 			params:             map[string]string{"id": "1"},
-			setupMock:          func() { mockUseCase.EXPECT().DeleteProduct(uint(1)).Return(nil) },
+			setupMock:          func() { mockUseCase.EXPECT().DeleteProduct(ctx, uint(1)).Return(nil) },
 			expectedStatusCode: http.StatusOK,
 			expectedBody:       "producto borrado correctamente",
 		},
@@ -178,7 +183,7 @@ func TestProductHandler_GetProductByID(t *testing.T) {
 	defer ctrl.Finish()
 	mockUseCase := usecaseMocks.NewMockProductUseCase(ctrl)
 	handler := handlers.NewProductHandler(mockUseCase)
-
+    ctx:=context.Background()
 	validToken := echotest.GenerateTestToken(t, 10, "supersecret")
 
 	tests := []struct {
@@ -210,7 +215,7 @@ func TestProductHandler_GetProductByID(t *testing.T) {
 			params:    map[string]string{"id": "1"},
 			authToken: validToken,
 			setupMock: func() {
-				mockUseCase.EXPECT().GetProductByID(uint(1), uint(10)).Return(&dto.ProductResponse{
+				mockUseCase.EXPECT().GetProductByID(ctx, uint(1), uint(10)).Return(&dto.ProductResponse{
 					Product:    entities.Product{ID: 1, Name: "Libro Go"},
 					IsFavorite: true,
 				}, nil)
@@ -245,7 +250,8 @@ func TestProductHandler_AddToFavorites(t *testing.T) {
 	handler := handlers.NewProductHandler(mockUseCase)
 
 	validToken := echotest.GenerateTestToken(t, 10, "supersecret")
-
+	ctx:=context.Background()
+	
 	tests := []struct {
 		name               string
 		params             map[string]string
@@ -258,7 +264,7 @@ func TestProductHandler_AddToFavorites(t *testing.T) {
 			name:               "Success: 200 OK",
 			params:             map[string]string{"id": "5"},
 			authToken:          validToken,
-			setupMock:          func() { mockUseCase.EXPECT().AddToFavorites(uint(10), uint(5)).Return(nil) },
+			setupMock:          func() { mockUseCase.EXPECT().AddToFavorites(ctx,uint(10), uint(5)).Return(nil) },
 			expectedStatusCode: http.StatusOK,
 			expectedBody:       "Añadido a favoritos",
 		},
@@ -266,7 +272,7 @@ func TestProductHandler_AddToFavorites(t *testing.T) {
 			name:               "Error: 404 Not Found",
 			params:             map[string]string{"id": "99"},
 			authToken:          validToken,
-			setupMock:          func() { mockUseCase.EXPECT().AddToFavorites(uint(10), uint(99)).Return(errors.New("not found")) },
+			setupMock:          func() { mockUseCase.EXPECT().AddToFavorites(ctx,uint(10), uint(99)).Return(errors.New("not found")) },
 			expectedStatusCode: http.StatusNotFound,
 			expectedBody:       "Error al añadir a favoritos",
 		},
@@ -295,7 +301,7 @@ func TestProductHandler_RemoveFromFavorites(t *testing.T) {
 	defer ctrl.Finish()
 	mockUseCase := usecaseMocks.NewMockProductUseCase(ctrl)
 	handler := handlers.NewProductHandler(mockUseCase)
-
+    ctx:=context.Background()
 	validToken := echotest.GenerateTestToken(t, 10, "supersecret")
 
 	tests := []struct {
@@ -310,7 +316,7 @@ func TestProductHandler_RemoveFromFavorites(t *testing.T) {
 			name:               "Success: 200 OK",
 			params:             map[string]string{"id": "5"},
 			authToken:          validToken,
-			setupMock:          func() { mockUseCase.EXPECT().RemoveFromFavorites(uint(10), uint(5)).Return(nil) },
+			setupMock:          func() { mockUseCase.EXPECT().RemoveFromFavorites(ctx, uint(10), uint(5)).Return(nil) },
 			expectedStatusCode: http.StatusOK,
 			expectedBody:       "eliminado a favoritos",
 		},
@@ -339,7 +345,7 @@ func TestProductHandler_GetFavorites(t *testing.T) {
 	defer ctrl.Finish()
 	mockUseCase := usecaseMocks.NewMockProductUseCase(ctrl)
 	handler := handlers.NewProductHandler(mockUseCase)
-
+    ctx:=context.Background()
 	validToken := echotest.GenerateTestToken(t, 10, "supersecret")
 
 	tests := []struct {
@@ -360,7 +366,7 @@ func TestProductHandler_GetFavorites(t *testing.T) {
 			name:      "Success: 200 OK",
 			authToken: validToken,
 			setupMock: func() {
-				mockUseCase.EXPECT().GetFavorites(uint(10)).Return([]entities.Product{{ID: 1, Name: "Libro"}}, nil)
+				mockUseCase.EXPECT().GetFavorites(ctx, uint(10)).Return([]entities.Product{{ID: 1, Name: "Libro"}}, nil)
 			},
 			expectedStatusCode: http.StatusOK,
 			expectedBody:       "Libro",
@@ -390,7 +396,7 @@ func TestProductHandler_GetProductsWithFavorites(t *testing.T) {
 	defer ctrl.Finish()
 	mockUseCase := usecaseMocks.NewMockProductUseCase(ctrl)
 	handler := handlers.NewProductHandler(mockUseCase)
-
+    ctx:=context.Background()
 	validToken := echotest.GenerateTestToken(t, 10, "supersecret")
 
 	tests := []struct {
@@ -413,7 +419,7 @@ func TestProductHandler_GetProductsWithFavorites(t *testing.T) {
 			queryParams: "?sort_by=price&order=desc",
 			authToken:   validToken,
 			setupMock: func() {
-				mockUseCase.EXPECT().GetProductsWithFavorites(uint(10), gomock.Any()).Return([]dto.ProductResponse{
+				mockUseCase.EXPECT().GetProductsWithFavorites(ctx, uint(10), gomock.Any()).Return([]dto.ProductResponse{
 					{Product: entities.Product{ID: 1, Name: "Libro"}, IsFavorite: true},
 				}, nil)
 			},

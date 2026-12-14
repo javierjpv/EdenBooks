@@ -10,6 +10,7 @@
 package mocks
 
 import (
+	context "context"
 	reflect "reflect"
 
 	entities "github.com/javierjpv/edenBooks/internal/modules/carriers/domain/entities"
@@ -41,73 +42,73 @@ func (m *MockCarrierRepository) EXPECT() *MockCarrierRepositoryMockRecorder {
 }
 
 // CreateCarrier mocks base method.
-func (m *MockCarrierRepository) CreateCarrier(carrier *entities.Carrier) error {
+func (m *MockCarrierRepository) CreateCarrier(ctx context.Context, carrier *entities.Carrier) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CreateCarrier", carrier)
+	ret := m.ctrl.Call(m, "CreateCarrier", ctx, carrier)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // CreateCarrier indicates an expected call of CreateCarrier.
-func (mr *MockCarrierRepositoryMockRecorder) CreateCarrier(carrier any) *gomock.Call {
+func (mr *MockCarrierRepositoryMockRecorder) CreateCarrier(ctx, carrier any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateCarrier", reflect.TypeOf((*MockCarrierRepository)(nil).CreateCarrier), carrier)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateCarrier", reflect.TypeOf((*MockCarrierRepository)(nil).CreateCarrier), ctx, carrier)
 }
 
 // DeleteCarrier mocks base method.
-func (m *MockCarrierRepository) DeleteCarrier(id uint) error {
+func (m *MockCarrierRepository) DeleteCarrier(ctx context.Context, id uint) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "DeleteCarrier", id)
+	ret := m.ctrl.Call(m, "DeleteCarrier", ctx, id)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // DeleteCarrier indicates an expected call of DeleteCarrier.
-func (mr *MockCarrierRepositoryMockRecorder) DeleteCarrier(id any) *gomock.Call {
+func (mr *MockCarrierRepositoryMockRecorder) DeleteCarrier(ctx, id any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCarrier", reflect.TypeOf((*MockCarrierRepository)(nil).DeleteCarrier), id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCarrier", reflect.TypeOf((*MockCarrierRepository)(nil).DeleteCarrier), ctx, id)
 }
 
 // GetCarrierByID mocks base method.
-func (m *MockCarrierRepository) GetCarrierByID(id uint) (*entities.Carrier, error) {
+func (m *MockCarrierRepository) GetCarrierByID(ctx context.Context, id uint) (*entities.Carrier, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetCarrierByID", id)
+	ret := m.ctrl.Call(m, "GetCarrierByID", ctx, id)
 	ret0, _ := ret[0].(*entities.Carrier)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetCarrierByID indicates an expected call of GetCarrierByID.
-func (mr *MockCarrierRepositoryMockRecorder) GetCarrierByID(id any) *gomock.Call {
+func (mr *MockCarrierRepositoryMockRecorder) GetCarrierByID(ctx, id any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCarrierByID", reflect.TypeOf((*MockCarrierRepository)(nil).GetCarrierByID), id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCarrierByID", reflect.TypeOf((*MockCarrierRepository)(nil).GetCarrierByID), ctx, id)
 }
 
 // GetFilteredCarrieres mocks base method.
-func (m *MockCarrierRepository) GetFilteredCarrieres(filters map[string]string) ([]entities.Carrier, error) {
+func (m *MockCarrierRepository) GetFilteredCarrieres(ctx context.Context, filters map[string]string) ([]entities.Carrier, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetFilteredCarrieres", filters)
+	ret := m.ctrl.Call(m, "GetFilteredCarrieres", ctx, filters)
 	ret0, _ := ret[0].([]entities.Carrier)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetFilteredCarrieres indicates an expected call of GetFilteredCarrieres.
-func (mr *MockCarrierRepositoryMockRecorder) GetFilteredCarrieres(filters any) *gomock.Call {
+func (mr *MockCarrierRepositoryMockRecorder) GetFilteredCarrieres(ctx, filters any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFilteredCarrieres", reflect.TypeOf((*MockCarrierRepository)(nil).GetFilteredCarrieres), filters)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFilteredCarrieres", reflect.TypeOf((*MockCarrierRepository)(nil).GetFilteredCarrieres), ctx, filters)
 }
 
 // UpdateCarrier mocks base method.
-func (m *MockCarrierRepository) UpdateCarrier(carrier *entities.Carrier) error {
+func (m *MockCarrierRepository) UpdateCarrier(ctx context.Context, carrier *entities.Carrier) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateCarrier", carrier)
+	ret := m.ctrl.Call(m, "UpdateCarrier", ctx, carrier)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // UpdateCarrier indicates an expected call of UpdateCarrier.
-func (mr *MockCarrierRepositoryMockRecorder) UpdateCarrier(carrier any) *gomock.Call {
+func (mr *MockCarrierRepositoryMockRecorder) UpdateCarrier(ctx, carrier any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateCarrier", reflect.TypeOf((*MockCarrierRepository)(nil).UpdateCarrier), carrier)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateCarrier", reflect.TypeOf((*MockCarrierRepository)(nil).UpdateCarrier), ctx, carrier)
 }

@@ -10,6 +10,7 @@
 package mocks
 
 import (
+	context "context"
 	reflect "reflect"
 
 	dto "github.com/javierjpv/edenBooks/internal/modules/orders/application/dto"
@@ -41,87 +42,87 @@ func (m *MockOrderUseCase) EXPECT() *MockOrderUseCaseMockRecorder {
 }
 
 // CheckOrder mocks base method.
-func (m *MockOrderUseCase) CheckOrder(o dto.OrderRequest, productsIDs []uint) error {
+func (m *MockOrderUseCase) CheckOrder(ctx context.Context, o dto.OrderRequest, productsIDs []uint) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CheckOrder", o, productsIDs)
+	ret := m.ctrl.Call(m, "CheckOrder", ctx, o, productsIDs)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // CheckOrder indicates an expected call of CheckOrder.
-func (mr *MockOrderUseCaseMockRecorder) CheckOrder(o, productsIDs any) *gomock.Call {
+func (mr *MockOrderUseCaseMockRecorder) CheckOrder(ctx, o, productsIDs any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CheckOrder", reflect.TypeOf((*MockOrderUseCase)(nil).CheckOrder), o, productsIDs)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CheckOrder", reflect.TypeOf((*MockOrderUseCase)(nil).CheckOrder), ctx, o, productsIDs)
 }
 
 // CreateOrder mocks base method.
-func (m *MockOrderUseCase) CreateOrder(o dto.OrderRequest, productsIDs []uint) error {
+func (m *MockOrderUseCase) CreateOrder(ctx context.Context, o dto.OrderRequest, productsIDs []uint) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CreateOrder", o, productsIDs)
+	ret := m.ctrl.Call(m, "CreateOrder", ctx, o, productsIDs)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // CreateOrder indicates an expected call of CreateOrder.
-func (mr *MockOrderUseCaseMockRecorder) CreateOrder(o, productsIDs any) *gomock.Call {
+func (mr *MockOrderUseCaseMockRecorder) CreateOrder(ctx, o, productsIDs any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateOrder", reflect.TypeOf((*MockOrderUseCase)(nil).CreateOrder), o, productsIDs)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateOrder", reflect.TypeOf((*MockOrderUseCase)(nil).CreateOrder), ctx, o, productsIDs)
 }
 
 // DeleteOrder mocks base method.
-func (m *MockOrderUseCase) DeleteOrder(id uint) error {
+func (m *MockOrderUseCase) DeleteOrder(ctx context.Context, id uint) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "DeleteOrder", id)
+	ret := m.ctrl.Call(m, "DeleteOrder", ctx, id)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // DeleteOrder indicates an expected call of DeleteOrder.
-func (mr *MockOrderUseCaseMockRecorder) DeleteOrder(id any) *gomock.Call {
+func (mr *MockOrderUseCaseMockRecorder) DeleteOrder(ctx, id any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteOrder", reflect.TypeOf((*MockOrderUseCase)(nil).DeleteOrder), id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteOrder", reflect.TypeOf((*MockOrderUseCase)(nil).DeleteOrder), ctx, id)
 }
 
 // GetFilteredOrders mocks base method.
-func (m *MockOrderUseCase) GetFilteredOrders(filters map[string]string) ([]dto.OrderResponse, error) {
+func (m *MockOrderUseCase) GetFilteredOrders(ctx context.Context, filters map[string]string) ([]dto.OrderResponse, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetFilteredOrders", filters)
+	ret := m.ctrl.Call(m, "GetFilteredOrders", ctx, filters)
 	ret0, _ := ret[0].([]dto.OrderResponse)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetFilteredOrders indicates an expected call of GetFilteredOrders.
-func (mr *MockOrderUseCaseMockRecorder) GetFilteredOrders(filters any) *gomock.Call {
+func (mr *MockOrderUseCaseMockRecorder) GetFilteredOrders(ctx, filters any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFilteredOrders", reflect.TypeOf((*MockOrderUseCase)(nil).GetFilteredOrders), filters)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFilteredOrders", reflect.TypeOf((*MockOrderUseCase)(nil).GetFilteredOrders), ctx, filters)
 }
 
 // GetOrderByID mocks base method.
-func (m *MockOrderUseCase) GetOrderByID(id uint) (*dto.OrderResponse, error) {
+func (m *MockOrderUseCase) GetOrderByID(ctx context.Context, id uint) (*dto.OrderResponse, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetOrderByID", id)
+	ret := m.ctrl.Call(m, "GetOrderByID", ctx, id)
 	ret0, _ := ret[0].(*dto.OrderResponse)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetOrderByID indicates an expected call of GetOrderByID.
-func (mr *MockOrderUseCaseMockRecorder) GetOrderByID(id any) *gomock.Call {
+func (mr *MockOrderUseCaseMockRecorder) GetOrderByID(ctx, id any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetOrderByID", reflect.TypeOf((*MockOrderUseCase)(nil).GetOrderByID), id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetOrderByID", reflect.TypeOf((*MockOrderUseCase)(nil).GetOrderByID), ctx, id)
 }
 
 // UpdateOrder mocks base method.
-func (m *MockOrderUseCase) UpdateOrder(id uint, o dto.OrderRequest) error {
+func (m *MockOrderUseCase) UpdateOrder(ctx context.Context, id uint, o dto.OrderRequest) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateOrder", id, o)
+	ret := m.ctrl.Call(m, "UpdateOrder", ctx, id, o)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // UpdateOrder indicates an expected call of UpdateOrder.
-func (mr *MockOrderUseCaseMockRecorder) UpdateOrder(id, o any) *gomock.Call {
+func (mr *MockOrderUseCaseMockRecorder) UpdateOrder(ctx, id, o any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateOrder", reflect.TypeOf((*MockOrderUseCase)(nil).UpdateOrder), id, o)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateOrder", reflect.TypeOf((*MockOrderUseCase)(nil).UpdateOrder), ctx, id, o)
 }

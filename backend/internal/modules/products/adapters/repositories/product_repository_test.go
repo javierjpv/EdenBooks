@@ -68,11 +68,11 @@ func setupTestDB(t *testing.T) *gorm.DB {
 func TestProductRepository_CRUD(t *testing.T) {
 	db := setupTestDB(t)
 	repo := repositories.NewProductRepository(db)
-
+    ctx := context.Background()
 	t.Run("Create y GetByID: Success", func(t *testing.T) {
 		product := &productEntities.Product{Name: "Clean Code", Price: 40.0}
 
-		err := repo.CreateProduct(product)
+		err := repo.CreateProduct(ctx, product)
 		if err != nil {
 			t.Fatalf("CreateProduct falló: %v", err)
 		}
@@ -80,7 +80,7 @@ func TestProductRepository_CRUD(t *testing.T) {
 			t.Errorf("Se esperaba ID > 0, obtenido: %d", product.ID)
 		}
 
-		found, err := repo.GetProductByID(product.ID)
+		found, err := repo.GetProductByID(ctx, product.ID)
 		if err != nil {
 			t.Fatalf("GetProductByID falló: %v", err)
 		}
@@ -91,22 +91,22 @@ func TestProductRepository_CRUD(t *testing.T) {
 
 	t.Run("Update: Success y Not Found", func(t *testing.T) {
 		product := &productEntities.Product{Name: "Libro Viejo", Price: 10.0}
-		repo.CreateProduct(product)
+		repo.CreateProduct(ctx, product)
 
 		product.Name = "Libro Nuevo"
 		product.Price = 25.0
-		err := repo.UpdateProduct(product)
+		err := repo.UpdateProduct(ctx, product)
 		if err != nil {
 			t.Fatalf("UpdateProduct falló: %v", err)
 		}
 
-		updated, _ := repo.GetProductByID(product.ID)
+		updated, _ := repo.GetProductByID(ctx, product.ID)
 		if updated.Name != "Libro Nuevo" {
 			t.Errorf("Update no persistió. Nombre: %s", updated.Name)
 		}
 
 		fakeProduct := &productEntities.Product{ID: 9999, Name: "Fake"}
-		err = repo.UpdateProduct(fakeProduct)
+		err = repo.UpdateProduct(ctx, fakeProduct)
 		if err == nil || !errors.Is(err, gorm.ErrRecordNotFound) {
 			t.Errorf("Se esperaba gorm.ErrRecordNotFound, se obtuvo: %v", err)
 		}
@@ -114,19 +114,19 @@ func TestProductRepository_CRUD(t *testing.T) {
 
 	t.Run("Delete: Success y Not Found", func(t *testing.T) {
 		product := &productEntities.Product{Name: "Para Borrar", Price: 5.0}
-		repo.CreateProduct(product)
+		repo.CreateProduct(ctx, product)
 
-		err := repo.DeleteProduct(product.ID)
+		err := repo.DeleteProduct(ctx, product.ID)
 		if err != nil {
 			t.Fatalf("DeleteProduct falló: %v", err)
 		}
 
-		_, err = repo.GetProductByID(product.ID)
+		_, err = repo.GetProductByID(ctx, product.ID)
 		if err == nil || !strings.Contains(err.Error(), "not found") {
 			t.Errorf("Se esperaba error 'not found' tras borrar, se obtuvo: %v", err)
 		}
 
-		err = repo.DeleteProduct(9999)
+		err = repo.DeleteProduct(ctx, 9999)
 		if err == nil || !errors.Is(err, gorm.ErrRecordNotFound) {
 			t.Errorf("Se esperaba gorm.ErrRecordNotFound, se obtuvo: %v", err)
 		}
@@ -138,12 +138,13 @@ func TestProductRepository_Favorites(t *testing.T) {
 	db := setupTestDB(t)
 	repo := repositories.NewProductRepository(db)
 	userID := uint(1)
+	ctx:=context.Background()
 
 	t.Run("Add, Check y Remove Favorites: Flujo completo", func(t *testing.T) {
 		product := &productEntities.Product{Name: "Libro Favorito", Price: 30.0}
-		repo.CreateProduct(product)
+		repo.CreateProduct(ctx, product)
 
-		_, isFav, err := repo.GetProductByIDWithFavorite(product.ID, userID)
+		_, isFav, err := repo.GetProductByIDWithFavorite(ctx, product.ID, userID)
 		if err != nil {
 			t.Fatalf("GetProductByIDWithFavorite falló: %v", err)
 		}
@@ -151,12 +152,12 @@ func TestProductRepository_Favorites(t *testing.T) {
 			t.Errorf("Se esperaba isFav=false al inicio, se obtuvo true")
 		}
 
-		err = repo.AddToFavorites(userID, product.ID)
+		err = repo.AddToFavorites(ctx, userID, product.ID)
 		if err != nil {
 			t.Fatalf("AddToFavorites falló: %v", err)
 		}
 
-		_, isFav, err = repo.GetProductByIDWithFavorite(product.ID, userID)
+		_, isFav, err = repo.GetProductByIDWithFavorite(ctx, product.ID, userID)
 		if err != nil {
 			t.Fatalf("GetProductByIDWithFavorite falló: %v", err)
 		}
@@ -164,7 +165,7 @@ func TestProductRepository_Favorites(t *testing.T) {
 			t.Errorf("Se esperaba isFav=true tras añadir, se obtuvo false")
 		}
 
-		favs, err := repo.GetFavorites(userID)
+		favs, err := repo.GetFavorites(ctx, userID)
 		if err != nil {
 			t.Fatalf("GetFavorites falló: %v", err)
 		}
@@ -172,12 +173,12 @@ func TestProductRepository_Favorites(t *testing.T) {
 			t.Errorf("Se esperaba 1 favorito con ID %d, se obtuvo: %v", product.ID, favs)
 		}
 
-		err = repo.RemoveFromFavorites(userID, product.ID)
+		err = repo.RemoveFromFavorites(ctx, userID, product.ID)
 		if err != nil {
 			t.Fatalf("RemoveFromFavorites falló: %v", err)
 		}
 
-		favs, err = repo.GetFavorites(userID)
+		favs, err = repo.GetFavorites(ctx, userID)
 		if err != nil {
 			t.Fatalf("GetFavorites falló: %v", err)
 		}
@@ -187,7 +188,7 @@ func TestProductRepository_Favorites(t *testing.T) {
 	})
 
 	t.Run("Error: Añadir a favoritos un producto que no existe", func(t *testing.T) {
-		err := repo.AddToFavorites(userID, 9999)
+		err := repo.AddToFavorites(ctx, userID, 9999)
 		if err == nil || !strings.Contains(err.Error(), "not found") {
 			t.Errorf("Se esperaba error 'not found', se obtuvo: %v", err)
 		}
@@ -198,10 +199,11 @@ func TestProductRepository_Favorites(t *testing.T) {
 func TestProductRepository_GetFilteredProducts(t *testing.T) {
 	db := setupTestDB(t)
 	repo := repositories.NewProductRepository(db)
+    ctx:=context.Background()
+	repo.CreateProduct(ctx, &productEntities.Product{Name: "Go Básico", Price: 10.0, CategoryID: 1})
+	repo.CreateProduct(ctx, &productEntities.Product{Name: "Go Avanzado", Price: 50.0, CategoryID: 1})
+	repo.CreateProduct(ctx, &productEntities.Product{Name: "Java Básico", Price: 15.0, CategoryID: 2})
 
-	repo.CreateProduct(&productEntities.Product{Name: "Go Básico", Price: 10.0, CategoryID: 1})
-	repo.CreateProduct(&productEntities.Product{Name: "Go Avanzado", Price: 50.0, CategoryID: 1})
-	repo.CreateProduct(&productEntities.Product{Name: "Java Básico", Price: 15.0, CategoryID: 2})
 
 	tests := []struct {
 		name           string
@@ -217,7 +219,7 @@ func TestProductRepository_GetFilteredProducts(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			products, err := repo.GetFilteredProducts(tt.filters)
+			products, err := repo.GetFilteredProducts(ctx, tt.filters)
 
 			if err != nil {
 				t.Fatalf("error inesperado: %v", err)
@@ -233,16 +235,16 @@ func TestProductRepository_GetProductsWithFavorites(t *testing.T) {
 	db := setupTestDB(t)
 	repo := repositories.NewProductRepository(db)
 	userID := uint(1)
-
+    ctx:=context.Background()
 	p1 := &productEntities.Product{Name: "Libro A", Price: 10.0}
 	p2 := &productEntities.Product{Name: "Libro B", Price: 20.0}
-	repo.CreateProduct(p1)
-	repo.CreateProduct(p2)
+	repo.CreateProduct(ctx, p1)
+	repo.CreateProduct(ctx, p2)
 
-	repo.AddToFavorites(userID, p1.ID)
+	repo.AddToFavorites(ctx, userID, p1.ID)
 
 	t.Run("Success: Devuelve productos y slice de booleanos alineado", func(t *testing.T) {
-		products, favFlags, err := repo.GetProductsWithFavorites(userID, map[string]string{})
+		products, favFlags, err := repo.GetProductsWithFavorites(ctx, userID, map[string]string{})
 
 		if err != nil {
 			t.Fatalf("error inesperado: %v", err)

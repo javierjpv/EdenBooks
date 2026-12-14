@@ -10,6 +10,7 @@
 package mocks
 
 import (
+	context "context"
 	reflect "reflect"
 
 	entities "github.com/javierjpv/edenBooks/internal/modules/products/domain/entities"
@@ -41,96 +42,96 @@ func (m *MockProductRepository) EXPECT() *MockProductRepositoryMockRecorder {
 }
 
 // AddToFavorites mocks base method.
-func (m *MockProductRepository) AddToFavorites(userID, productID uint) error {
+func (m *MockProductRepository) AddToFavorites(ctx context.Context, userID, productID uint) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "AddToFavorites", userID, productID)
+	ret := m.ctrl.Call(m, "AddToFavorites", ctx, userID, productID)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // AddToFavorites indicates an expected call of AddToFavorites.
-func (mr *MockProductRepositoryMockRecorder) AddToFavorites(userID, productID any) *gomock.Call {
+func (mr *MockProductRepositoryMockRecorder) AddToFavorites(ctx, userID, productID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddToFavorites", reflect.TypeOf((*MockProductRepository)(nil).AddToFavorites), userID, productID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddToFavorites", reflect.TypeOf((*MockProductRepository)(nil).AddToFavorites), ctx, userID, productID)
 }
 
 // CreateProduct mocks base method.
-func (m *MockProductRepository) CreateProduct(product *entities.Product) error {
+func (m *MockProductRepository) CreateProduct(ctx context.Context, product *entities.Product) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CreateProduct", product)
+	ret := m.ctrl.Call(m, "CreateProduct", ctx, product)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // CreateProduct indicates an expected call of CreateProduct.
-func (mr *MockProductRepositoryMockRecorder) CreateProduct(product any) *gomock.Call {
+func (mr *MockProductRepositoryMockRecorder) CreateProduct(ctx, product any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateProduct", reflect.TypeOf((*MockProductRepository)(nil).CreateProduct), product)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateProduct", reflect.TypeOf((*MockProductRepository)(nil).CreateProduct), ctx, product)
 }
 
 // DeleteProduct mocks base method.
-func (m *MockProductRepository) DeleteProduct(id uint) error {
+func (m *MockProductRepository) DeleteProduct(ctx context.Context, id uint) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "DeleteProduct", id)
+	ret := m.ctrl.Call(m, "DeleteProduct", ctx, id)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // DeleteProduct indicates an expected call of DeleteProduct.
-func (mr *MockProductRepositoryMockRecorder) DeleteProduct(id any) *gomock.Call {
+func (mr *MockProductRepositoryMockRecorder) DeleteProduct(ctx, id any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteProduct", reflect.TypeOf((*MockProductRepository)(nil).DeleteProduct), id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteProduct", reflect.TypeOf((*MockProductRepository)(nil).DeleteProduct), ctx, id)
 }
 
 // GetFavorites mocks base method.
-func (m *MockProductRepository) GetFavorites(userID uint) ([]entities.Product, error) {
+func (m *MockProductRepository) GetFavorites(ctx context.Context, userID uint) ([]entities.Product, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetFavorites", userID)
+	ret := m.ctrl.Call(m, "GetFavorites", ctx, userID)
 	ret0, _ := ret[0].([]entities.Product)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetFavorites indicates an expected call of GetFavorites.
-func (mr *MockProductRepositoryMockRecorder) GetFavorites(userID any) *gomock.Call {
+func (mr *MockProductRepositoryMockRecorder) GetFavorites(ctx, userID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFavorites", reflect.TypeOf((*MockProductRepository)(nil).GetFavorites), userID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFavorites", reflect.TypeOf((*MockProductRepository)(nil).GetFavorites), ctx, userID)
 }
 
 // GetFilteredProducts mocks base method.
-func (m *MockProductRepository) GetFilteredProducts(filters map[string]string) ([]entities.Product, error) {
+func (m *MockProductRepository) GetFilteredProducts(ctx context.Context, filters map[string]string) ([]entities.Product, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetFilteredProducts", filters)
+	ret := m.ctrl.Call(m, "GetFilteredProducts", ctx, filters)
 	ret0, _ := ret[0].([]entities.Product)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetFilteredProducts indicates an expected call of GetFilteredProducts.
-func (mr *MockProductRepositoryMockRecorder) GetFilteredProducts(filters any) *gomock.Call {
+func (mr *MockProductRepositoryMockRecorder) GetFilteredProducts(ctx, filters any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFilteredProducts", reflect.TypeOf((*MockProductRepository)(nil).GetFilteredProducts), filters)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFilteredProducts", reflect.TypeOf((*MockProductRepository)(nil).GetFilteredProducts), ctx, filters)
 }
 
 // GetProductByID mocks base method.
-func (m *MockProductRepository) GetProductByID(id uint) (*entities.Product, error) {
+func (m *MockProductRepository) GetProductByID(ctx context.Context, id uint) (*entities.Product, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetProductByID", id)
+	ret := m.ctrl.Call(m, "GetProductByID", ctx, id)
 	ret0, _ := ret[0].(*entities.Product)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetProductByID indicates an expected call of GetProductByID.
-func (mr *MockProductRepositoryMockRecorder) GetProductByID(id any) *gomock.Call {
+func (mr *MockProductRepositoryMockRecorder) GetProductByID(ctx, id any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProductByID", reflect.TypeOf((*MockProductRepository)(nil).GetProductByID), id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProductByID", reflect.TypeOf((*MockProductRepository)(nil).GetProductByID), ctx, id)
 }
 
 // GetProductByIDWithFavorite mocks base method.
-func (m *MockProductRepository) GetProductByIDWithFavorite(id, userID uint) (*entities.Product, bool, error) {
+func (m *MockProductRepository) GetProductByIDWithFavorite(ctx context.Context, id, userID uint) (*entities.Product, bool, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetProductByIDWithFavorite", id, userID)
+	ret := m.ctrl.Call(m, "GetProductByIDWithFavorite", ctx, id, userID)
 	ret0, _ := ret[0].(*entities.Product)
 	ret1, _ := ret[1].(bool)
 	ret2, _ := ret[2].(error)
@@ -138,15 +139,15 @@ func (m *MockProductRepository) GetProductByIDWithFavorite(id, userID uint) (*en
 }
 
 // GetProductByIDWithFavorite indicates an expected call of GetProductByIDWithFavorite.
-func (mr *MockProductRepositoryMockRecorder) GetProductByIDWithFavorite(id, userID any) *gomock.Call {
+func (mr *MockProductRepositoryMockRecorder) GetProductByIDWithFavorite(ctx, id, userID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProductByIDWithFavorite", reflect.TypeOf((*MockProductRepository)(nil).GetProductByIDWithFavorite), id, userID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProductByIDWithFavorite", reflect.TypeOf((*MockProductRepository)(nil).GetProductByIDWithFavorite), ctx, id, userID)
 }
 
 // GetProductsWithFavorites mocks base method.
-func (m *MockProductRepository) GetProductsWithFavorites(userID uint, filters map[string]string) ([]entities.Product, []bool, error) {
+func (m *MockProductRepository) GetProductsWithFavorites(ctx context.Context, userID uint, filters map[string]string) ([]entities.Product, []bool, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetProductsWithFavorites", userID, filters)
+	ret := m.ctrl.Call(m, "GetProductsWithFavorites", ctx, userID, filters)
 	ret0, _ := ret[0].([]entities.Product)
 	ret1, _ := ret[1].([]bool)
 	ret2, _ := ret[2].(error)
@@ -154,35 +155,35 @@ func (m *MockProductRepository) GetProductsWithFavorites(userID uint, filters ma
 }
 
 // GetProductsWithFavorites indicates an expected call of GetProductsWithFavorites.
-func (mr *MockProductRepositoryMockRecorder) GetProductsWithFavorites(userID, filters any) *gomock.Call {
+func (mr *MockProductRepositoryMockRecorder) GetProductsWithFavorites(ctx, userID, filters any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProductsWithFavorites", reflect.TypeOf((*MockProductRepository)(nil).GetProductsWithFavorites), userID, filters)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProductsWithFavorites", reflect.TypeOf((*MockProductRepository)(nil).GetProductsWithFavorites), ctx, userID, filters)
 }
 
 // RemoveFromFavorites mocks base method.
-func (m *MockProductRepository) RemoveFromFavorites(userID, productID uint) error {
+func (m *MockProductRepository) RemoveFromFavorites(ctx context.Context, userID, productID uint) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RemoveFromFavorites", userID, productID)
+	ret := m.ctrl.Call(m, "RemoveFromFavorites", ctx, userID, productID)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // RemoveFromFavorites indicates an expected call of RemoveFromFavorites.
-func (mr *MockProductRepositoryMockRecorder) RemoveFromFavorites(userID, productID any) *gomock.Call {
+func (mr *MockProductRepositoryMockRecorder) RemoveFromFavorites(ctx, userID, productID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveFromFavorites", reflect.TypeOf((*MockProductRepository)(nil).RemoveFromFavorites), userID, productID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveFromFavorites", reflect.TypeOf((*MockProductRepository)(nil).RemoveFromFavorites), ctx, userID, productID)
 }
 
 // UpdateProduct mocks base method.
-func (m *MockProductRepository) UpdateProduct(product *entities.Product) error {
+func (m *MockProductRepository) UpdateProduct(ctx context.Context, product *entities.Product) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateProduct", product)
+	ret := m.ctrl.Call(m, "UpdateProduct", ctx, product)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // UpdateProduct indicates an expected call of UpdateProduct.
-func (mr *MockProductRepositoryMockRecorder) UpdateProduct(product any) *gomock.Call {
+func (mr *MockProductRepositoryMockRecorder) UpdateProduct(ctx, product any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateProduct", reflect.TypeOf((*MockProductRepository)(nil).UpdateProduct), product)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateProduct", reflect.TypeOf((*MockProductRepository)(nil).UpdateProduct), ctx, product)
 }

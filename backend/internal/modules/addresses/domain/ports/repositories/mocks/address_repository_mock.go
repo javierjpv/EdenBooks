@@ -10,6 +10,7 @@
 package mocks
 
 import (
+	context "context"
 	reflect "reflect"
 
 	entities "github.com/javierjpv/edenBooks/internal/modules/addresses/domain/entities"
@@ -41,9 +42,9 @@ func (m *MockAddressRepository) EXPECT() *MockAddressRepositoryMockRecorder {
 }
 
 // CheckExistingAddress mocks base method.
-func (m *MockAddressRepository) CheckExistingAddress(address *entities.Address) (*entities.Address, bool, error) {
+func (m *MockAddressRepository) CheckExistingAddress(ctx context.Context, address *entities.Address) (*entities.Address, bool, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CheckExistingAddress", address)
+	ret := m.ctrl.Call(m, "CheckExistingAddress", ctx, address)
 	ret0, _ := ret[0].(*entities.Address)
 	ret1, _ := ret[1].(bool)
 	ret2, _ := ret[2].(error)
@@ -51,80 +52,80 @@ func (m *MockAddressRepository) CheckExistingAddress(address *entities.Address) 
 }
 
 // CheckExistingAddress indicates an expected call of CheckExistingAddress.
-func (mr *MockAddressRepositoryMockRecorder) CheckExistingAddress(address any) *gomock.Call {
+func (mr *MockAddressRepositoryMockRecorder) CheckExistingAddress(ctx, address any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CheckExistingAddress", reflect.TypeOf((*MockAddressRepository)(nil).CheckExistingAddress), address)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CheckExistingAddress", reflect.TypeOf((*MockAddressRepository)(nil).CheckExistingAddress), ctx, address)
 }
 
 // CreateAddress mocks base method.
-func (m *MockAddressRepository) CreateAddress(address *entities.Address) (*entities.Address, error) {
+func (m *MockAddressRepository) CreateAddress(ctx context.Context, address *entities.Address) (*entities.Address, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CreateAddress", address)
+	ret := m.ctrl.Call(m, "CreateAddress", ctx, address)
 	ret0, _ := ret[0].(*entities.Address)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // CreateAddress indicates an expected call of CreateAddress.
-func (mr *MockAddressRepositoryMockRecorder) CreateAddress(address any) *gomock.Call {
+func (mr *MockAddressRepositoryMockRecorder) CreateAddress(ctx, address any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAddress", reflect.TypeOf((*MockAddressRepository)(nil).CreateAddress), address)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAddress", reflect.TypeOf((*MockAddressRepository)(nil).CreateAddress), ctx, address)
 }
 
 // DeleteAddress mocks base method.
-func (m *MockAddressRepository) DeleteAddress(id uint) error {
+func (m *MockAddressRepository) DeleteAddress(ctx context.Context, id uint) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "DeleteAddress", id)
+	ret := m.ctrl.Call(m, "DeleteAddress", ctx, id)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // DeleteAddress indicates an expected call of DeleteAddress.
-func (mr *MockAddressRepositoryMockRecorder) DeleteAddress(id any) *gomock.Call {
+func (mr *MockAddressRepositoryMockRecorder) DeleteAddress(ctx, id any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteAddress", reflect.TypeOf((*MockAddressRepository)(nil).DeleteAddress), id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteAddress", reflect.TypeOf((*MockAddressRepository)(nil).DeleteAddress), ctx, id)
 }
 
 // GetAddressByID mocks base method.
-func (m *MockAddressRepository) GetAddressByID(id uint) (*entities.Address, error) {
+func (m *MockAddressRepository) GetAddressByID(ctx context.Context, id uint) (*entities.Address, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetAddressByID", id)
+	ret := m.ctrl.Call(m, "GetAddressByID", ctx, id)
 	ret0, _ := ret[0].(*entities.Address)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetAddressByID indicates an expected call of GetAddressByID.
-func (mr *MockAddressRepositoryMockRecorder) GetAddressByID(id any) *gomock.Call {
+func (mr *MockAddressRepositoryMockRecorder) GetAddressByID(ctx, id any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAddressByID", reflect.TypeOf((*MockAddressRepository)(nil).GetAddressByID), id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAddressByID", reflect.TypeOf((*MockAddressRepository)(nil).GetAddressByID), ctx, id)
 }
 
 // GetFilteredAddresses mocks base method.
-func (m *MockAddressRepository) GetFilteredAddresses(filters map[string]string) ([]entities.Address, error) {
+func (m *MockAddressRepository) GetFilteredAddresses(ctx context.Context, filters map[string]string) ([]entities.Address, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetFilteredAddresses", filters)
+	ret := m.ctrl.Call(m, "GetFilteredAddresses", ctx, filters)
 	ret0, _ := ret[0].([]entities.Address)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetFilteredAddresses indicates an expected call of GetFilteredAddresses.
-func (mr *MockAddressRepositoryMockRecorder) GetFilteredAddresses(filters any) *gomock.Call {
+func (mr *MockAddressRepositoryMockRecorder) GetFilteredAddresses(ctx, filters any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFilteredAddresses", reflect.TypeOf((*MockAddressRepository)(nil).GetFilteredAddresses), filters)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFilteredAddresses", reflect.TypeOf((*MockAddressRepository)(nil).GetFilteredAddresses), ctx, filters)
 }
 
 // UpdateAddress mocks base method.
-func (m *MockAddressRepository) UpdateAddress(address *entities.Address) error {
+func (m *MockAddressRepository) UpdateAddress(ctx context.Context, address *entities.Address) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateAddress", address)
+	ret := m.ctrl.Call(m, "UpdateAddress", ctx, address)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // UpdateAddress indicates an expected call of UpdateAddress.
-func (mr *MockAddressRepositoryMockRecorder) UpdateAddress(address any) *gomock.Call {
+func (mr *MockAddressRepositoryMockRecorder) UpdateAddress(ctx, address any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateAddress", reflect.TypeOf((*MockAddressRepository)(nil).UpdateAddress), address)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateAddress", reflect.TypeOf((*MockAddressRepository)(nil).UpdateAddress), ctx, address)
 }
