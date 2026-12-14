@@ -214,7 +214,7 @@ func main() {
 		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization"},
 	}))
 
-
+   
 	addressRoute.RegisterAddressRoutes(e,addressHandler)
 
     messageRoute.RegisterMessageRoutes(e,messageHandler)

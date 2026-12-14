@@ -2,11 +2,13 @@ package handlers
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -47,18 +49,6 @@ var Upgrader = websocket.Upgrader{
 	},
 }
 
-// Client is a middleman between the websocket connection and the hub.
-
-// type Client struct {
-// 	hub *Hub
-
-// 	// The websocket connection.
-// 	conn *websocket.Conn
-
-// 	// Buffered channel of outbound messages.
-// 	send chan []byte
-
-// }
 
 type Client struct {
 	hub *Hub
@@ -77,7 +67,8 @@ type Client struct {
 // The application runs readPump in a per-connection goroutine. The application
 // ensures that there is at most one reader on a connection by executing all
 // reads from this goroutine.
-func (c *Client) ReadPump(messageUsecase *messageUsecase.MessageUseCase) {
+
+func (c *Client) ReadPump(ctx context.Context, messageUsecase *messageUsecase.MessageUseCase) {
 	defer func() {
 		c.hub.unregister <- c
 		c.conn.Close()
@@ -85,6 +76,7 @@ func (c *Client) ReadPump(messageUsecase *messageUsecase.MessageUseCase) {
 	c.conn.SetReadLimit(maxMessageSize)
 	c.conn.SetReadDeadline(time.Now().Add(pongWait))
 	c.conn.SetPongHandler(func(string) error { c.conn.SetReadDeadline(time.Now().Add(pongWait)); return nil })
+
 	for {
 		_, message, err := c.conn.ReadMessage()
 		if err != nil {
@@ -93,6 +85,11 @@ func (c *Client) ReadPump(messageUsecase *messageUsecase.MessageUseCase) {
 			}
 			break
 		}
+
+		if ctx.Err() != nil {
+			break
+		}
+
 		message = bytes.TrimSpace(bytes.Replace(message, newline, space, -1))
 
 		var messageDto dto.MessageRequest
@@ -101,7 +98,14 @@ func (c *Client) ReadPump(messageUsecase *messageUsecase.MessageUseCase) {
 			log.Printf("Error al deserializar el mensaje: %v", err)
 			continue
 		}
-		messageUsecase.CreateMessage(messageDto)
+
+		msgCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+		_, err = messageUsecase.CreateMessage(msgCtx, messageDto)
+		cancel()
+		if err != nil {
+			log.Printf("Error al crear el mensaje: %v", err)
+			continue
+		}
 
 		c.hub.broadcast <- message
 	}
@@ -186,12 +190,15 @@ func ServeWs(hub *Hub, w http.ResponseWriter, r *http.Request, messageUseCase *m
 	// Allow collection of memory referenced by the caller by doing all work in
 	// new goroutines.
 	go client.WritePump()
-	go client.ReadPump(messageUseCase)
+	go client.ReadPump(r.Context(), messageUseCase)
 }
 
 func ExtractUserIDFromToken(tokenString string) (uint, error) {
-	// Usar la misma clave secreta que se usa para firmar
-	var secretKey = []byte("supersecret")
+     secret := os.Getenv("JWT_SECRET")
+	if secret == "" {
+		return 0, errors.New("JWT_SECRET no configurada")
+	}
+	secretKey := []byte(secret)
 
 	// Parsear el token
 	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
