@@ -1,6 +1,7 @@
-
 package usecases_test
+
 import (
+	"context"
 	"testing"
 
 	"github.com/javierjpv/edenBooks/internal/modules/orders/application/dto"
@@ -16,7 +17,8 @@ func TestOrderUseCase_CreateOrder(t *testing.T) {
 
 	mockService := serviceMocks.NewMockOrderService(ctrl)
 	useCase := usecases.NewOrderUseCase(mockService)
-
+    ctx:=context.Background()
+	
 	tests := []struct {
 		name        string
 		req         dto.OrderRequest
@@ -57,10 +59,10 @@ func TestOrderUseCase_CreateOrder(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.expectCall {
-				mockService.EXPECT().CreateOrder(gomock.Any(), gomock.Any()).Return(nil)
+				mockService.EXPECT().CreateOrder(ctx, gomock.Any(), gomock.Any()).Return(nil)
 			}
 
-			err := useCase.CreateOrder(tt.req, tt.productIDs)
+			err := useCase.CreateOrder(ctx, tt.req, tt.productIDs)
 
 			if (err != nil && tt.expectedErr != nil && err.Error() != tt.expectedErr.Error()) ||
 				(err != nil && tt.expectedErr == nil) ||
@@ -77,6 +79,7 @@ func TestOrderUseCase_GetFilteredOrders(t *testing.T) {
 
 	mockService := serviceMocks.NewMockOrderService(ctrl)
 	useCase := usecases.NewOrderUseCase(mockService)
+    ctx:=context.Background()
 
 	t.Run("Success: Sanea filtros y mapea a DTO", func(t *testing.T) {
 		filters := map[string]string{
@@ -95,9 +98,9 @@ func TestOrderUseCase_GetFilteredOrders(t *testing.T) {
 			{ID: 1, State: "pending", UserID: 1, AddressID: 1, CarrierID: 1, TransactionID: 1},
 		}
 		
-		mockService.EXPECT().GetFilteredOrders(expectedFilters).Return(&serviceOrders, nil)
+		mockService.EXPECT().GetFilteredOrders(ctx, expectedFilters).Return(&serviceOrders, nil)
 
-		responses, err := useCase.GetFilteredOrders(filters)
+		responses, err := useCase.GetFilteredOrders(ctx, filters)
 
 		if err != nil {
 			t.Fatalf("error inesperado: %v", err)
