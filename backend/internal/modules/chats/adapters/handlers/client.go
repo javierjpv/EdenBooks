@@ -49,7 +49,6 @@ var Upgrader = websocket.Upgrader{
 	},
 }
 
-
 type Client struct {
 	hub *Hub
 
@@ -159,7 +158,7 @@ func (c *Client) WritePump() {
 
 // serveWs handles websocket requests from the peer.
 func ServeWs(hub *Hub, w http.ResponseWriter, r *http.Request, messageUseCase *messageUsecase.MessageUseCase) {
-	//leer el token aqui antes de actualizar r
+	//leer el token aqui antes de actualizar
 	// Obtener el token del query parameter
 	tokenString := r.URL.Query().Get("token")
 	if tokenString == "" {
@@ -178,6 +177,10 @@ func ServeWs(hub *Hub, w http.ResponseWriter, r *http.Request, messageUseCase *m
 		return
 	}
 
+
+
+
+
 	conn, err := Upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		log.Println(err)
@@ -194,7 +197,7 @@ func ServeWs(hub *Hub, w http.ResponseWriter, r *http.Request, messageUseCase *m
 }
 
 func ExtractUserIDFromToken(tokenString string) (uint, error) {
-     secret := os.Getenv("JWT_SECRET")
+	secret := os.Getenv("JWT_SECRET")
 	if secret == "" {
 		return 0, errors.New("JWT_SECRET no configurada")
 	}
