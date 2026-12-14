@@ -61,11 +61,11 @@ func setupOrderTestDB(t *testing.T) *gorm.DB {
 func TestOrderRepository_CRUD(t *testing.T) {
 	db := setupOrderTestDB(t)
 	repo := repositories.NewOrderRepository(db)
-
+    ctx:=context.Background()
 	t.Run("Create y GetOrderByID: Success", func(t *testing.T) {
 		order := &entities.Order{State: "pending", UserID: 1, AddressID: 10, CarrierID: 2, TransactionID: 5}
 		
-		id, err := repo.CreateOrder(order)
+		id, err := repo.CreateOrder(ctx, order)
 		if err != nil {
 			t.Fatalf("CreateOrder falló: %v", err)
 		}
@@ -73,7 +73,7 @@ func TestOrderRepository_CRUD(t *testing.T) {
 			t.Errorf("Se esperaba ID > 0, obtenido: %d", id)
 		}
 
-		found, err := repo.GetOrderByID(id)
+		found, err := repo.GetOrderByID(ctx, id)
 		if err != nil {
 			t.Fatalf("GetOrderByID falló: %v", err)
 		}
@@ -84,21 +84,21 @@ func TestOrderRepository_CRUD(t *testing.T) {
 
 	t.Run("Update: Success y Not Found", func(t *testing.T) {
 		order := &entities.Order{State: "pending", UserID: 1, AddressID: 10, CarrierID: 2, TransactionID: 5}
-		repo.CreateOrder(order)
+		repo.CreateOrder(ctx, order)
 
 		order.State = "shipped"
-		err := repo.UpdateOrder(order)
+		err := repo.UpdateOrder(ctx, order)
 		if err != nil {
 			t.Fatalf("UpdateOrder falló: %v", err)
 		}
 
-		updated, _ := repo.GetOrderByID(order.ID)
+		updated, _ := repo.GetOrderByID(ctx, order.ID)
 		if updated.State != "shipped" {
 			t.Errorf("Update no persistió. Estado: %s", updated.State)
 		}
 
 		order.ID = 9999
-		err = repo.UpdateOrder(order)
+		err = repo.UpdateOrder(ctx, order)
 		if err == nil || !errors.Is(err, gorm.ErrRecordNotFound) { 
 			t.Errorf("Se esperaba gorm.ErrRecordNotFound, se obtuvo: %v", err)
 		}
@@ -106,14 +106,14 @@ func TestOrderRepository_CRUD(t *testing.T) {
 
 	t.Run("Delete: Success y Not Found", func(t *testing.T) {
 		order := &entities.Order{State: "pending", UserID: 1, AddressID: 10, CarrierID: 2, TransactionID: 5}
-		repo.CreateOrder(order)
+		repo.CreateOrder(ctx, order)
 
-		err := repo.DeleteOrder(order.ID)
+		err := repo.DeleteOrder(ctx, order.ID)
 		if err != nil {
 			t.Fatalf("DeleteOrder falló: %v", err)
 		}
 
-		_, err = repo.GetOrderByID(order.ID)
+		_, err = repo.GetOrderByID(ctx, order.ID)
 		if err == nil || !strings.Contains(err.Error(), "not found") {
 			t.Errorf("Se esperaba error 'not found' tras borrar, se obtuvo: %v", err)
 		}
@@ -124,11 +124,12 @@ func TestOrderRepository_CRUD(t *testing.T) {
 func TestOrderRepository_GetFilteredOrders(t *testing.T) {
 	db := setupOrderTestDB(t)
 	repo := repositories.NewOrderRepository(db)
+    ctx:=context.Background()
 
-	repo.CreateOrder(&entities.Order{State: "pending", UserID: 1, CarrierID: 1})
-	repo.CreateOrder(&entities.Order{State: "shipped", UserID: 2, CarrierID: 1})
-	repo.CreateOrder(&entities.Order{State: "pending", UserID: 1, CarrierID: 2})
-
+	repo.CreateOrder(ctx, &entities.Order{State: "pending", UserID: 1, CarrierID: 1})
+	repo.CreateOrder(ctx, &entities.Order{State: "shipped", UserID: 2, CarrierID: 1})
+	repo.CreateOrder(ctx, &entities.Order{State: "pending", UserID: 1, CarrierID: 2})
+    
 	tests := []struct {
 		name           string
 		filters        map[string]string
@@ -142,7 +143,7 @@ func TestOrderRepository_GetFilteredOrders(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			orders, err := repo.GetFilteredOrders(tt.filters)
+			orders, err := repo.GetFilteredOrders(ctx, tt.filters)
 			if err != nil {
 				t.Fatalf("error inesperado: %v", err)
 			}
