@@ -1,6 +1,7 @@
 package handlers_test
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -20,6 +21,7 @@ func TestOrderHandler_CreateOrder(t *testing.T) {
 
 	mockUseCase := usecaseMocks.NewMockOrderUseCase(ctrl)
 	handler := handlers.NewOrderHandler(mockUseCase)
+	ctx:=context.Background()
 
 	tests := []struct {
 		name               string
@@ -34,7 +36,7 @@ func TestOrderHandler_CreateOrder(t *testing.T) {
 				"order":       dto.OrderRequest{State: "pending", UserID: 1, AddressID: 1, CarrierID: 1, TransactionID: 1},
 				"product_ids": []uint{1, 2, 3},
 			},
-			setupMock:          func() { mockUseCase.EXPECT().CreateOrder(gomock.Any(), gomock.Any()).Return(nil) },
+			setupMock:          func() { mockUseCase.EXPECT().CreateOrder(ctx, gomock.Any(), gomock.Any()).Return(nil) },
 			expectedStatusCode: http.StatusCreated,
 			expectedBody:       "order creado correctamente",
 		},
@@ -61,7 +63,7 @@ func TestOrderHandler_CreateOrder(t *testing.T) {
 				"order":       dto.OrderRequest{State: "pending", UserID: 1, AddressID: 1, CarrierID: 1, TransactionID: 1},
 				"product_ids": []uint{1},
 			},
-			setupMock:          func() { mockUseCase.EXPECT().CreateOrder(gomock.Any(), gomock.Any()).Return(errors.New("db error")) },
+			setupMock:          func() { mockUseCase.EXPECT().CreateOrder(ctx, gomock.Any(), gomock.Any()).Return(errors.New("db error")) },
 			expectedStatusCode: http.StatusInternalServerError,
 			expectedBody:       "Error al crear el order",
 		},
@@ -93,6 +95,7 @@ func TestOrderHandler_UpdateOrder(t *testing.T) {
 
 	mockUseCase := usecaseMocks.NewMockOrderUseCase(ctrl)
 	handler := handlers.NewOrderHandler(mockUseCase)
+	ctx:=context.Background()
 
 	tests := []struct {
 		name               string
@@ -122,7 +125,7 @@ func TestOrderHandler_UpdateOrder(t *testing.T) {
 			name:             "Success: 200 OK",
 			params:           map[string]string{"id": "1"},
 			reqBody:          dto.OrderRequest{State: "shipped", UserID: 1, AddressID: 1, CarrierID: 1, TransactionID: 1},
-			setupMock:        func() { mockUseCase.EXPECT().UpdateOrder(uint(1), gomock.Any()).Return(nil) },
+			setupMock:        func() { mockUseCase.EXPECT().UpdateOrder(ctx, uint(1), gomock.Any()).Return(nil) },
 			expectedStatusCode: http.StatusOK,
 			expectedBody:       "order actualizado correctamente",
 		},
@@ -130,7 +133,7 @@ func TestOrderHandler_UpdateOrder(t *testing.T) {
 			name:             "Error: 500 Internal Server Error",
 			params:           map[string]string{"id": "1"},
 			reqBody:          dto.OrderRequest{State: "shipped", UserID: 1, AddressID: 1, CarrierID: 1, TransactionID: 1},
-			setupMock:        func() { mockUseCase.EXPECT().UpdateOrder(uint(1), gomock.Any()).Return(errors.New("db error")) },
+			setupMock:        func() { mockUseCase.EXPECT().UpdateOrder(ctx, uint(1), gomock.Any()).Return(errors.New("db error")) },
 			expectedStatusCode: http.StatusInternalServerError,
 			expectedBody:       "Error al actualizar el order",
 		},
@@ -162,6 +165,7 @@ func TestOrderHandler_DeleteOrder(t *testing.T) {
 
 	mockUseCase := usecaseMocks.NewMockOrderUseCase(ctrl)
 	handler := handlers.NewOrderHandler(mockUseCase)
+    ctx:=context.Background()
 
 	tests := []struct {
 		name               string
@@ -180,14 +184,14 @@ func TestOrderHandler_DeleteOrder(t *testing.T) {
 		{
 			name:             "Success: 200 OK",
 			params:           map[string]string{"id": "1"},
-			setupMock:        func() { mockUseCase.EXPECT().DeleteOrder(uint(1)).Return(nil) },
+			setupMock:        func() { mockUseCase.EXPECT().DeleteOrder(ctx, uint(1)).Return(nil) },
 			expectedStatusCode: http.StatusOK,
 			expectedBody:       "order borrado correctamente",
 		},
 		{
 			name:             "Error: 500 Internal Server Error",
 			params:           map[string]string{"id": "1"},
-			setupMock:        func() { mockUseCase.EXPECT().DeleteOrder(uint(1)).Return(errors.New("db error")) },
+			setupMock:        func() { mockUseCase.EXPECT().DeleteOrder(ctx, uint(1)).Return(errors.New("db error")) },
 			expectedStatusCode: http.StatusInternalServerError,
 			expectedBody:       "Error al borrar el order",
 		},
@@ -219,6 +223,7 @@ func TestOrderHandler_GetOrderByID(t *testing.T) {
 
 	mockUseCase := usecaseMocks.NewMockOrderUseCase(ctrl)
 	handler := handlers.NewOrderHandler(mockUseCase)
+    ctx:=context.Background()
 
 	tests := []struct {
 		name               string
@@ -237,14 +242,14 @@ func TestOrderHandler_GetOrderByID(t *testing.T) {
 		{
 			name:             "Error: 404 Not Found",
 			params:           map[string]string{"id": "99"},
-			setupMock:        func() { mockUseCase.EXPECT().GetOrderByID(uint(99)).Return(nil, errors.New("not found")) },
+			setupMock:        func() { mockUseCase.EXPECT().GetOrderByID(ctx, uint(99)).Return(nil, errors.New("not found")) },
 			expectedStatusCode: http.StatusNotFound,
 			expectedBody:       "Error al obtener el order",
 		},
 		{
 			name:             "Success: 200 OK",
 			params:           map[string]string{"id": "1"},
-			setupMock:        func() { mockUseCase.EXPECT().GetOrderByID(uint(1)).Return(&dto.OrderResponse{}, nil) },
+			setupMock:        func() { mockUseCase.EXPECT().GetOrderByID(ctx, uint(1)).Return(&dto.OrderResponse{}, nil) },
 			expectedStatusCode: http.StatusOK,
 			expectedBody:       "{", 
 		},
@@ -275,7 +280,7 @@ func TestOrderHandler_GetFilteredOrders(t *testing.T) {
 
 	mockUseCase := usecaseMocks.NewMockOrderUseCase(ctrl)
 	handler := handlers.NewOrderHandler(mockUseCase)
-	
+	ctx:=context.Background()
 	validToken := echotest.GenerateTestToken(t, 10, "supersecret")
 
 	tests := []struct {
@@ -312,7 +317,7 @@ func TestOrderHandler_GetFilteredOrders(t *testing.T) {
 					"page":    "1",
 					"user_id": "10",
 				}
-				mockUseCase.EXPECT().GetFilteredOrders(expectedFilters).Return([]dto.OrderResponse{{}}, nil)
+				mockUseCase.EXPECT().GetFilteredOrders(ctx, expectedFilters).Return([]dto.OrderResponse{{}}, nil)
 			},
 			expectedStatusCode: http.StatusOK,
 			expectedBody:       "[", 
