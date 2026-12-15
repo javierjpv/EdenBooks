@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"net/http"
+	"sync"
 
 	// Importaciones locales con alias para evitar conflictos
 	addressHandler "github.com/javierjpv/edenBooks/internal/modules/addresses/adapters/handlers"
@@ -168,8 +169,12 @@ func startServers(ctx context.Context, db *gorm.DB) {
 	transactionRoute.RegisterTransactionRoutes(e, transactionHandler)
 	stripeRoute.RegisterStripeRoutes(e, stripeHandler)
 
+	var wg sync.WaitGroup
+
 	//inicio websocket
+	wg.Add(1)
 	go func() {
+		defer wg.Done()
 		server.Run(MessageUseCase)
 	}()
 
@@ -177,8 +182,11 @@ func startServers(ctx context.Context, db *gorm.DB) {
 	// estaran disponibles y usaran la misma terminal para logs
 
 	//Inicio Servidor Echo
-	go func(){
-	e.Logger.Fatal(e.Start(":6969"))
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		e.Logger.Fatal(e.Start(":6969"))
 	}()
 
+	wg.Wait()
 }
