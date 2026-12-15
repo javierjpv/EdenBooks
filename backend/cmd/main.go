@@ -84,27 +84,14 @@ import (
 	stripeHandler "github.com/javierjpv/edenBooks/internal/modules/stripe/adapters/handlers"
 	stripeRoute "github.com/javierjpv/edenBooks/internal/modules/stripe/adapters/routes"
 
-	addressEntities "github.com/javierjpv/edenBooks/internal/modules/addresses/domain/entities"
-	carrierEntities "github.com/javierjpv/edenBooks/internal/modules/carriers/domain/entities"
-	categoryEntities "github.com/javierjpv/edenBooks/internal/modules/categories/domain/entities"
-	chatEntities "github.com/javierjpv/edenBooks/internal/modules/chats/domain/entities"
-	messageEntities "github.com/javierjpv/edenBooks/internal/modules/messages/domain/entities"
-	notificationEntities "github.com/javierjpv/edenBooks/internal/modules/notifications/domain/entities"
-	orderEntities "github.com/javierjpv/edenBooks/internal/modules/orders/domain/entities"
-	productEntities "github.com/javierjpv/edenBooks/internal/modules/products/domain/entities"
-	reviewEntities "github.com/javierjpv/edenBooks/internal/modules/reviews/domain/entities"
-	transactionEntities "github.com/javierjpv/edenBooks/internal/modules/transactions/domain/entities"
-	userEntities "github.com/javierjpv/edenBooks/internal/modules/users/domain/entities"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
-	"gorm.io/driver/postgres"
-	"gorm.io/gorm"
 )
 
 func main() {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
-	err := godotenv.Load("../.env")
+	err := godotenv.Load("./.env")
 	if err != nil {
 		log.Println("No se pudo cargar el archivo .env, asegurarse de que STRIPE_SECRET_KEY esté configurado")
 	}
@@ -114,36 +101,8 @@ func main() {
 	if stripe.Key == "" {
 		log.Fatal("STRIPE_SECRET_KEY no está definido en el entorno")
 	}
+	db := startDb()
 
-	// Conectar a PostgreSQL
-	dbURL := os.Getenv("DATABASE_URL")
-	if dbURL == "" {
-		// fallback para desarrollo local
-		dbURL = "host=localhost user=admin password=admin123 dbname=edenbooks port=5432 sslmode=disable"
-	}
-
-	db, err := gorm.Open(postgres.Open(dbURL), &gorm.Config{})
-	if err != nil {
-		log.Fatal("Error al conectar a la base de datos:", err)
-	}
-
-	// Migrar las estructuras de la base de datos
-	err = db.AutoMigrate(
-		&userEntities.User{},
-		&carrierEntities.Carrier{},
-		&chatEntities.Chat{},
-		&messageEntities.Message{},
-		&addressEntities.Address{},
-		&notificationEntities.Notification{},
-		&orderEntities.Order{},
-		&categoryEntities.Category{},
-		&productEntities.Product{},
-		&reviewEntities.Review{},
-		&transactionEntities.Transaction{},
-	)
-	if err != nil {
-		log.Fatal("Error al migrar las tablas:", err)
-	}
 	eventBus := eventBusService.NewGoEventBus()
 
 	addressRepository := addressRepository.NewAddressRepository(db)
