@@ -25,19 +25,19 @@ func startShutdown(
 	<-ctx.Done()
 	stop()
 	isShuttingDown.Store(true)
-	log.Println("Received shutdown signal, shutting down.")
+	log.Println("Received shutdown signal, shutting down.", httpSrv.Addr)
 
 	time.Sleep(_readinessDrainDelay)
-	log.Println("Readiness check propagated, now waiting for ongoing requests to finish.")
+	log.Println("Readiness check propagated, now waiting for ongoing requests to finish.", httpSrv.Addr)
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), _shutdownPeriod)
 	defer cancel()
 
 	if err := httpSrv.Shutdown(shutdownCtx); err != nil {
-		log.Printf("HTTP shutdown error: %v; waiting for forced cancellation.", err)
+		log.Printf("HTTP shutdown error: %v; waiting for forced cancellation.", httpSrv.Addr, err)
 		time.Sleep(_shutdownHardPeriod)
 	}
 
 	stopOngoingGracefully()
-	log.Println("Servers shut down.")
+	log.Println("Server shut down.", httpSrv.Addr)
 }
