@@ -1,0 +1,43 @@
+package main
+
+import (
+	"context"
+	"log"
+	"net/http"
+	"sync/atomic"
+	"time"
+)
+
+const (
+	_shutdownPeriod      = 15 * time.Second
+	_shutdownHardPeriod  = 3 * time.Second
+	_readinessDrainDelay = 5 * time.Second
+)
+
+var isShuttingDown atomic.Bool
+
+func startShutdown(
+	ctx context.Context,
+	stop context.CancelFunc,
+	httpSrv *http.Server,
+	stopOngoingGracefully context.CancelFunc,
+) {
+	<-ctx.Done()
+	stop()
+	isShuttingDown.Store(true)
+	log.Println("Received shutdown signal, shutting down.")
+
+	time.Sleep(_readinessDrainDelay)
+	log.Println("Readiness check propagated, now waiting for ongoing requests to finish.")
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), _shutdownPeriod)
+	defer cancel()
+
+	if err := httpSrv.Shutdown(shutdownCtx); err != nil {
+		log.Printf("HTTP shutdown error: %v; waiting for forced cancellation.", err)
+		time.Sleep(_shutdownHardPeriod)
+	}
+
+	stopOngoingGracefully()
+	log.Println("Servers shut down.")
+}
