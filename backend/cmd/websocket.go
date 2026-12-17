@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"flag"
 	"fmt"
 	"log"
 	"net"
@@ -14,7 +13,7 @@ import (
 	messageUsecase "github.com/javierjpv/edenBooks/internal/modules/messages/application/usecases"
 )
 
-var addr = flag.String("addr", ":8080", "http service address")
+const wsAddr = ":8080"
 
 func startWebsocket(
 	ctx context.Context,
@@ -22,7 +21,6 @@ func startWebsocket(
 	messageUsecase *messageUsecase.MessageUseCase,
 ) *sync.WaitGroup {
 	var wg sync.WaitGroup
-	flag.Parse()
 	hub := chatHandler.NewHub()
 
 	mux := http.NewServeMux()
@@ -39,7 +37,7 @@ func startWebsocket(
 	ongoingCtx, stopOngoingGracefully := context.WithCancel(context.Background())
 
 	srv := &http.Server{
-		Addr:    ":8080",
+		Addr:    wsAddr,
 		Handler: mux,
 		BaseContext: func(_ net.Listener) context.Context {
 			return ongoingCtx
@@ -55,7 +53,7 @@ func startWebsocket(
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		fmt.Printf("Server listening on ws://localhost%s/ws\n", *addr)
+		fmt.Printf("Server listening on ws://localhost%s/ws\n", srv.Addr)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Printf("WS ListenAndServe error: %v", err)
 		}
