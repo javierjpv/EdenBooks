@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"log"
 )
@@ -30,10 +31,21 @@ func NewHub() *Hub {
 	}
 }
 
-func (h *Hub) Run() {
+func (h *Hub) Run(ctx context.Context) {
 	for {
 		select {
+		case <-ctx.Done():
+			for client := range h.clients {
+				delete(h.clients, client)
+				close(client.send)
+			}
+			return
+
 		case client := <-h.register:
+			if ctx.Err() != nil {
+				close(client.send)
+				continue
+			}
 			h.clients[client] = true
 		case client := <-h.unregister:
 			if _, ok := h.clients[client]; ok {

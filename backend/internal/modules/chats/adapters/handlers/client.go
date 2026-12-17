@@ -69,7 +69,10 @@ type Client struct {
 
 func (c *Client) ReadPump(ctx context.Context, messageUsecase *messageUsecase.MessageUseCase) {
 	defer func() {
-		c.hub.unregister <- c
+		select {
+		case c.hub.unregister <- c:
+		case <-ctx.Done():
+		}
 		c.conn.Close()
 	}()
 	c.conn.SetReadLimit(maxMessageSize)
@@ -106,7 +109,11 @@ func (c *Client) ReadPump(ctx context.Context, messageUsecase *messageUsecase.Me
 			continue
 		}
 
-		c.hub.broadcast <- message
+		select {
+		case c.hub.broadcast <- message:
+		case <-ctx.Done():
+			return
+		}
 	}
 }
 
@@ -158,18 +165,14 @@ func (c *Client) WritePump() {
 
 // serveWs handles websocket requests from the peer.
 func ServeWs(hub *Hub, w http.ResponseWriter, r *http.Request, messageUseCase *messageUsecase.MessageUseCase) {
-	//leer el token aqui antes de actualizar
-	// Obtener el token del query parameter
 	tokenString := r.URL.Query().Get("token")
 	if tokenString == "" {
-		// Si no está en los query parameters, intentar obtenerlo del header
 		authHeader := r.Header.Get("Authorization")
 		if authHeader != "" && strings.HasPrefix(authHeader, "Bearer ") {
 			tokenString = strings.TrimPrefix(authHeader, "Bearer ")
 		}
 	}
 
-	// Validar el token y obtener el ID del usuario
 	userID, err := ExtractUserIDFromToken(tokenString)
 	if err != nil {
 		log.Printf("Error al validar el token: %v", err)
@@ -177,25 +180,25 @@ func ServeWs(hub *Hub, w http.ResponseWriter, r *http.Request, messageUseCase *m
 		return
 	}
 
-
-
-
-
 	conn, err := Upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		log.Println(err)
 		return
 	}
-	// client := &Client{hub: hub, conn: conn, send: make(chan []byte, 256)}
-	client := &Client{hub: hub, conn: conn, send: make(chan []byte, 256), userID: userID}
-	client.hub.register <- client
 
-	// Allow collection of memory referenced by the caller by doing all work in
-	// new goroutines.
+	client := &Client{hub: hub, conn: conn, send: make(chan []byte, 256), userID: userID}
+
+	select {
+	case client.hub.register <- client:
+	case <-r.Context().Done():
+		close(client.send)
+		conn.Close()
+		return
+	}
+
 	go client.WritePump()
 	go client.ReadPump(r.Context(), messageUseCase)
 }
-
 func ExtractUserIDFromToken(tokenString string) (uint, error) {
 	secret := os.Getenv("JWT_SECRET")
 	if secret == "" {

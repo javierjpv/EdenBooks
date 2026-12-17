@@ -32,8 +32,9 @@ func startShutdown(
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), _shutdownPeriod)
 	defer cancel()
-
+	// when httpSrv.Shutdown is executed, it will wait 15 seconds for pending conexions
 	if err := httpSrv.Shutdown(shutdownCtx); err != nil {
+		//the will bean extra time if httpSrv.Shutdown fails
 		log.Printf("HTTP shutdown error: %v; waiting for forced cancellation.", httpSrv.Addr, err)
 		time.Sleep(_shutdownHardPeriod)
 	}
