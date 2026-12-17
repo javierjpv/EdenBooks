@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"sync"
 
-	chatHandler "github.com/javierjpv/edenBooks/internal/modules/chats/adapters/handlers"
+	"github.com/javierjpv/edenBooks/internal/modules/chats/adapters/wsconn"
 	messageUsecase "github.com/javierjpv/edenBooks/internal/modules/messages/application/usecases"
 )
 
@@ -21,7 +21,7 @@ func startWebsocket(
 	messageUsecase *messageUsecase.MessageUseCase,
 ) *sync.WaitGroup {
 	var wg sync.WaitGroup
-	hub := chatHandler.NewHub()
+	hub := wsconn.NewHub()
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
@@ -31,7 +31,7 @@ func startWebsocket(
 		}
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-		chatHandler.ServeWs(hub, w, r, messageUsecase)
+		wsconn.ServeWs(hub, w, r, messageUsecase)
 	})
 
 	ongoingCtx, stopOngoingGracefully := context.WithCancel(context.Background())
