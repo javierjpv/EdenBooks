@@ -1,20 +1,36 @@
-version: '3.8' 
 
-services:   
-  postgres: 
-    
-    image: postgres:15-alpine 
-    
-    container_name: edenbooks_db 
-    
+services:
+  postgres:
+    image: postgres:15-alpine
+
+    container_name: edenbooks_db
+
     env_file:
-      - .env  
-      
+      - .env
+
     ports:
-      - "5432:5432" 
-    
+      - "5432:5432"
+
     volumes:
       - postgres_data:/var/lib/postgresql/data
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
+    command: ["--config=/etc/otel-collector.yaml"]
+    volumes:
+      - ./otel-collector.yaml:/etc/otel-collector.yaml
+    ports:
+      - 4317:4317
 
+  prometheus:
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml
+    ports:
+      - 9090:9090
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
+    ports:
+      - 16686:16686
 volumes:
-  postgres_data: 
+  postgres_data:
