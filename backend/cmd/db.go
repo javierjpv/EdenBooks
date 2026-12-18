@@ -18,7 +18,7 @@ import (
 	"os"
 )
 
-func startDb() (*gorm.DB) {
+func startDb() *gorm.DB {
 	// Conectar a PostgreSQL
 	dbURL := os.Getenv("DATABASE_URL")
 	if dbURL == "" {
@@ -33,20 +33,20 @@ func startDb() (*gorm.DB) {
 
 	// Migrar las estructuras de la base de datos
 	err = db.AutoMigrate(
+		&addressEntities.Address{},
 		&userEntities.User{},
 		&carrierEntities.Carrier{},
-		&chatEntities.Chat{},
-		&messageEntities.Message{},
-		&addressEntities.Address{},
-		&notificationEntities.Notification{},
-		&orderEntities.Order{},
 		&categoryEntities.Category{},
 		&productEntities.Product{},
-		&reviewEntities.Review{},
 		&transactionEntities.Transaction{},
+		&orderEntities.Order{},
+		&chatEntities.Chat{},
+		&messageEntities.Message{},
+		&notificationEntities.Notification{},
+		&reviewEntities.Review{},
 	)
 	if err != nil {
-			log.Fatal("Error al migrar las tablas:", err)
+		log.Fatal("Error al migrar las tablas:", err)
 	}
 	return db
 }
