@@ -151,6 +151,7 @@ func startServers(ctx context.Context, stop context.CancelFunc, db *gorm.DB) *sy
 		AllowMethods: []string{http.MethodGet, http.MethodPut, http.MethodPost, http.MethodDelete},
 		AllowHeaders: []string{"Origin", "Content-Type", "Accept", "Authorization"},
 	}))
+	e.Use(httpTelemetryMiddleware("github.com/javierjpv/edenBooks"))
 
 	addressRoute.RegisterAddressRoutes(e, addressHandler)
 
